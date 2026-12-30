@@ -1,0 +1,86 @@
+{
+  "name": "xiaomi_body_battery",
+  "title": "小米身体电量（纯生活 · 与步数无关）",
+  "description": "输入小米手环的睡眠分期、HRV 与基线、静息/全天心率、压力时间序列，输出 0–100 的身体电量（越高越有电），并给出今日充电/放电、明晨预测、生活情景与置信度。不读取步数与任何训练数据，运动时段自动剔除。",
+  "version": "1.1.0",
+  "runtime": {
+    "kind": "python",
+    "python": ">=3.9",
+    "dependencies": [],
+    "entry": "run.py",
+    "command": "python3 run.py --input {input_path} --pretty"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "input_path": {
+        "type": "string",
+        "description": "小米 raw JSON 文件路径（字段见 agent/DATA.md；推荐由 mi_ingest.build_mi_raw 生成）"
+      },
+      "raw": {
+        "type": "object",
+        "description": "与 input_path 二选一：直接传 raw 字典"
+      },
+      "now": {
+        "type": "string",
+        "description": "可选；覆盖 raw 的 now（本地 ISO 时间，如 2026-12-20T20:00:00）"
+      }
+    },
+    "oneOf": [{"required": ["input_path"]}, {"required": ["raw"]}]
+  },
+  "returns": {
+    "type": "object",
+    "required": ["battery", "level", "drain", "forecast", "confidence", "drivers", "explain"],
+    "properties": {
+      "battery": {"type": "number", "minimum": 0, "maximum": 100, "description": "当前电量，越高越有电"},
+      "bWakeToday": {"type": ["number", "null"], "description": "今晨锚定后电量"},
+      "bEndToday": {"type": ["number", "null"], "description": "今日 24:00 / 预测午夜电量"},
+      "stress_equiv": {"type": "number", "description": "等价压力分 = 100 − battery，越高越累"},
+      "level": {"type": "object", "properties": {
+        "key": {"type": "string", "enum": ["full", "good", "low", "depleted"]},
+        "label": {"type": "string"},
+        "advice": {"type": "string"}}},
+      "drain": {"type": "object", "properties": {
+        "today_charge": {"type": "number"},
+        "today_discharge": {"type": "number"},
+        "anchor_delta": {"type": "number"},
+        "exercise_excluded_min": {"type": "number"},
+        "net": {"type": "number"}}},
+      "forecast": {"type": "object", "properties": {
+        "tonight_min": {"type": "number"},
+        "tomorrow_wake": {"type": "number"},
+        "sleep_gain": {"type": "number"},
+        "typical_bedtime": {"type": "string"}}},
+      "scenarios": {"type": "array", "items": {"type": "object", "properties": {
+        "key": {"type": "string"}, "label": {"type": "string"},
+        "tomorrow_wake": {"type": "number"}, "gain_vs_plan": {"type": "number"}}}},
+      "confidence": {"type": "object", "properties": {
+        "level": {"type": "string", "enum": ["high", "medium", "low"]},
+        "score": {"type": "number"},
+        "hrv_baseline": {"type": "object"},
+        "warnings": {"type": "array", "items": {"type": "string"}}}},
+      "drivers": {"type": "array", "items": {"type": "object", "properties": {
+        "key": {"type": "string"}, "label": {"type": "string"},
+        "direction": {"type": "string"}, "severity": {"type": "number"},
+        "text": {"type": "string"}}}},
+      "advice": {"type": "array", "items": {"type": "string"}},
+      "explain": {"type": "string"},
+      "notes": {"type": "array", "items": {"type": "string"}}
+    }
+  },
+  "when_to_use": [
+    "用户全天只戴小米手环，问日常状态/累不累/大概还剩多少电",
+    "问今晚睡前电量、明早能恢复到多少、多睡/早睡/熬夜的影响",
+    "想看重启后 HRV 基线不足时的结果可信度"
+  ],
+  "when_not_to_use": [
+    "用户还记录跑步/训练（用双源身体电量或高驰身体电量）",
+    "问训练负荷、课表、配速、卡路里、步数",
+    "把结果当压力分（如要用，明确写成 stress_equiv = 100 − battery）"
+  ],
+  "errors": [
+    "缺少睡眠数据（sleep 为空）→ ValueError，提示先同步小米睡眠记录",
+    "输入不是 dict / 不是合法 JSON → ValueError / exit 2",
+    "缺心率或压力序列不会报错，但 confidence 降低并给 warnings"
+  ]
+}
