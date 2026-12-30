@@ -85,7 +85,7 @@ def test_training_fields_ignored():
 
 def test_non_xiaomi_source_is_noted_and_normalised():
     raw = raw28()
-    raw["source"] = "coros"
+    raw["source"] = "other"
     r = mi_battery.compute(raw)
     assert r["source"] == "xiaomi"
     assert any("不读取步数" in n for n in r["notes"])
