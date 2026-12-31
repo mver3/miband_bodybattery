@@ -29,7 +29,7 @@ def raw14():
 
 def test_version_summary_and_clean_input():
     r = mi_battery.compute(raw14())
-    assert r["version"] == "1.2.1"
+    assert r["version"] == "1.3.0"
     assert isinstance(r["summary"], str) and "电量" in r["summary"]
     assert "今晨" in r["summary"] and "明早" in r["summary"]
     assert r["confidence"]["warnings"] == []

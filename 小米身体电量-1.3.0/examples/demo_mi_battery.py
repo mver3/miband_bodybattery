@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""示例：合成 28 天「小米云端数据」→ mi_ingest v2.2.1 → 小米身体电量 1.2.1。
+"""示例：合成 28 天「小米云端数据」→ mi_ingest v2.2.1 → 小米身体电量 1.3.0。
 
 用法：
     python3 examples/demo_mi_battery.py                # 打印汇报摘要

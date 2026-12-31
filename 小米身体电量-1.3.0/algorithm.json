@@ -2,7 +2,7 @@
   "id": "xiaomi-body-battery",
   "name": "身体电量（小米单源 · 生活）",
   "nameEn": "Body Battery (Xiaomi-only, Life)",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "suite": "PacePulse 身体电量合集 2.3.0",
   "source": "xiaomi",
   "sourceLabel": "小米单源",
@@ -64,13 +64,14 @@
   },
   "tests": {
     "command": "python3 -m pytest tests -q",
-    "count": 64,
+    "count": 72,
     "files": {
       "tests/test_mi_battery.py": 19,
       "tests/test_mi_battery_migrated.py": 15,
       "tests/test_mi_ingest.py": 10,
       "tests/test_mi_battery_v110.py": 9,
-      "tests/test_mi_battery_v120.py": 11
+      "tests/test_mi_battery_v120.py": 11,
+      "tests/test_mi_sleep_analysis.py": 8
     }
   },
   "runtime": {
@@ -79,7 +80,7 @@
     "stdlibOnly": true
   },
   "docs": [
-    "docs/小米身体电量v1.2.md",
+    "docs/小米身体电量v1.3.md",
     "docs/CHANGELOG.md",
     "docs/回测报告-小米身体电量1.1.md",
     "docs/优化报告-1.2.md",
@@ -87,11 +88,12 @@
     "agent/USAGE.md",
     "agent/REPORTING.md",
     "agent/EXAMPLES.md",
-    "agent/DATA.md"
+    "agent/DATA.md",
+    "docs/睡眠分析.md"
   ],
   "backtest": {
     "dir": "backtest",
     "command": "python3 backtest/run_backtest.py --export <小米导出目录>",
     "note": "脚本随包，数据不入包"
   }
-}\n
+}

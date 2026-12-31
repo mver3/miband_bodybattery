@@ -1,4 +1,4 @@
-# AGENTS.md —— 小米身体电量 1.2.1（给 Personal Agent）
+# AGENTS.md —— 小米身体电量 1.3.0（给 Personal Agent）
 
 > 你拿到的是一个**生活向身体电量**算法：输入小米手环的睡眠、HRV、静息心率、
 > 全天心率、压力时间序列，输出 0–100 的电量（**越高越有电**）。
@@ -53,10 +53,11 @@ agent/DATA.md              输入 raw 结构、白名单、最小输入
 agent/tool_schema.json     可注册的工具 schema
 run.py                     python3 run.py --input raw.json --summary
 examples/                  合成数据与样例 raw
-docs/小米身体电量v1.2.md     系数、理由、运动剔除、方向一致性、测试
-docs/CHANGELOG.md          1.2.0 性能/稳定性、1.1.0 缺陷修复与校准、1.0.0 基线
+docs/小米身体电量v1.3.md     系数、理由、运动剔除、方向一致性、测试
+docs/睡眠分析.md              sleep_analysis 字段与口径（结构分、基線、睡眠债、洞察）
+docs/CHANGELOG.md          1.3.0 睡眠分析、1.2.x 性能/稳定性、1.1.0 校准、1.0.0 基线
 docs/回测报告-小米身体电量1.1.md   真实导出的逐日回测：前后对比、参数扫描、已知限制
 docs/优化报告-1.2.md       1.2/1.2.1 性能/稳定性/体验：基准对比、脏数据矩阵、等价性
 backtest/                  回测脚手架（只读本机导出目录，不含数据）
-tests/                     64 项（pytest）
+tests/                     72 项（pytest）
 ```

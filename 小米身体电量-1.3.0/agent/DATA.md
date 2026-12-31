@@ -51,6 +51,7 @@ r = mi_battery.compute(raw)
 | `hr_series{day}` | `[[iso_ts, bpm], ...]`（15 分钟桶中位数；心率采样更稀时只有有值的桶） |
 | `stress_series{day}` | `[[iso_ts, stress, ...], ...]` |
 | `stress_daily{day}` | `{avg}` |
+| `sleep_analysis` | 睡眠分析（结构/基线/结构分/睡眠债/规律性/trend_7d/insights）；纯分析层，不改电量 |
 | `derived` | `hrv_baseline / rhr_median / hr_max / tz_offset_min / mi_ingest_version=2.2.1` |
 
 ### `build_mi_raw` 会自动做

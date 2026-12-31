@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小米身体电量 1.2.1（小米单源 · 纯生活 · 与步数无关）。
+"""小米身体电量 1.3.0（小米单源 · 纯生活 · 与步数无关）。
+
+1.3.0：增强睡眠分析——新增顶层 `sleep_analysis`（结构占比、近 14 晚个人基线、
+结构分、近 7 晚睡眠债、作息规律性、中文洞察），睡眠债高时进 advice；
+电量计算数值不变。
 
 1.2.1：第二层性能微优化（输出逐位不变）——`_fnum` 对 float/int 走免
 try/except 快路径；主循环 `_clip` 内联为比较赋值；`_sanitize` 不再是
@@ -63,7 +67,7 @@ import datetime
 import json
 import math
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 ALGO_ID = "xiaomi-body-battery"
 
 STEP_MIN = 15
@@ -87,6 +91,14 @@ SLEEP_RATE = dict(deep=14.0, light=8.0, rem=8.0, awake=0.0)
 NAP_RATE = 7.0
 NAP_MAX_MIN = 90.0
 NAP_START_MIN = 12 * 60 + 30
+
+# ---- 睡眠分析 1.3.0（只加分析输出，不改电量计算）----
+SLEEP_BASE_WINDOW = 14          # 个人基线：不含当晚的最近 14 晚
+SLEEP_DEBT_WINDOW = 7           # 睡眠债：最近 7 晚（含当晚）
+SLEEP_NEED_H = 7.5              # 没有个人基线时的默认需求时长
+SLEEP_DEEP_TARGET = 15.0        # 深睡占比参照中心（% 占睡眠时长）；无基线时使用
+SLEEP_REM_TARGET = 20.0         # REM 占比参照中心；无基线时使用
+SLEEP_DEBT_ALERT_MIN = 60.0     # 睡眠债 ≥60 分钟才在 advice 里提醒
 
 # ---- 运动时段识别 ----
 EXERCISE_HRR = 0.65       # 65% 心率储备
@@ -252,10 +264,13 @@ def _sanitize(raw):
                 f = _fnum(rec.get(k))
                 if f is not None:
                     r[k] = max(0.0, min(f, 2880.0))
-            for k in ("naps_n", "sleep_hr_min"):
+            for k in ("naps_n", "sleep_hr_min", "wakeup_cnt"):
                 f = _fnum(rec.get(k))
                 if f is not None:
                     r[k] = int(max(0.0, min(f, 10000.0)))
+            lat = _fnum(rec.get("latency_min"))
+            if lat is not None:
+                r["latency_min"] = max(0.0, min(lat, 240.0))
             sc = _fnum(rec.get("score"))
             if sc is not None:
                 r["score"] = max(0.0, min(100.0, sc))
@@ -934,6 +949,15 @@ def compute(raw, now=None):
     drivers, advice = _drivers_and_advice(work, sleep, days, today_row, components,
                                           hi_last, forecast, now, battery_now)
 
+    # ---- 睡眠分析（1.3.0）：结构 / 基线 / 结构分 / 睡眠债 / 规律性 / 洞察 ----
+    sleep_analysis = _sleep_analysis(sleep, days, rec_last)
+    if sleep_analysis.get("available"):
+        debt_min = (sleep_analysis.get("debt") or {}).get("debt_min") or 0
+        if debt_min >= SLEEP_DEBT_ALERT_MIN:
+            advice = ["近 7 晚睡眠累计欠 %.1f 小时，今晚提前 30–60 分钟上床补一补。"
+                      % (debt_min / 60.0)] + advice
+            advice = advice[:3]
+
     trend = []
     for row in day_rows[-7:]:
         r = dict(row)
@@ -972,6 +996,7 @@ def compute(raw, now=None):
         trajectory=traj,
         drivers=drivers,
         advice=advice,
+        sleep_analysis=sleep_analysis,
         explain=_explain(battery_now, level, today_row, forecast, drain),
         summary=summary,
         notes=[
@@ -979,6 +1004,245 @@ def compute(raw, now=None):
             "运动时段（连续≥15分钟 ≥65% HRR）已从生活放电中剔除并单独计数。",
             "等价压力分 = 100 − 电量（越高越累），用于方向一致性校验。",
         ],
+    )
+
+
+def _sd(vals):
+    if not vals or len(vals) < 2:
+        return None
+    m = sum(vals) / len(vals)
+    return math.sqrt(sum((v - m) ** 2 for v in vals) / (len(vals) - 1))
+
+
+def _target_score(pct, center, full=20.0):
+    """结构项得分：≥ center-5 满分；[center-15, center-5] 线性；再低为 0。
+
+    「越多越好但到点饱和」：睡得比平时更沉不该被扣分，低于个人平时才扣。
+    center 优先用个人基线（设备口径差异被个人化吸收），无基线用默认目标。
+    """
+    if pct is None:
+        return None
+    lo = center - 15.0
+    if pct <= lo:
+        return 0.0
+    if pct >= center - 5.0:
+        return float(full)
+    return round(full * (pct - lo) / 10.0, 1)
+
+
+def _night_profile(rec):
+    """一晚的睡眠画像（时长/结构/连续性）；数据不可用返回 None。"""
+    if not isinstance(rec, dict):
+        return None
+    main = rec.get("main_min")
+    deep = rec.get("deep_min")
+    light = rec.get("light_min")
+    rem = rec.get("rem_min")
+    awake = rec.get("awake_min")
+    if main is None:
+        main = (deep or 0.0) + (light or 0.0) + (rem or 0.0)
+    if not main or main <= 0:
+        return None
+    main = float(main)
+    deep = float(deep or 0.0)
+    light = float(light or 0.0)
+    rem = float(rem or 0.0)
+    awake = float(awake or 0.0)
+    unknown = float(rec.get("unknown_stage_min") or 0.0)
+    # 整夜未分期（unknown 按浅睡记）时不评结构，免得把「没标」当成「深睡 0」
+    staged = (deep + light + rem) > 0 and unknown < 0.5 * main
+    prof = dict(
+        duration_h=main / 60.0,
+        deep_min=deep, light_min=light, rem_min=rem, awake_min=awake,
+        staged=staged,
+        deep_pct=(deep / main * 100.0) if staged else None,
+        light_pct=(light / main * 100.0) if staged else None,
+        rem_pct=(rem / main * 100.0) if staged else None,
+        awake_pct=(awake / (main + awake) * 100.0) if (main + awake) > 0 else None,
+        eff=rec.get("eff"), score=rec.get("score"),
+        unknown_stage_min=unknown,
+    )
+    bed = _dt(rec.get("sleep_start"))
+    wake = _dt(rec.get("sleep_end"))
+    prof["bed_min"] = (_circ_hour(bed) * 60.0) if bed is not None else None
+    prof["wake_min"] = (_circ_hour(wake) * 60.0) if wake is not None else None
+    return prof
+
+
+def _sleep_grade(score):
+    if score is None:
+        return None
+    if score >= 85:
+        return "优秀"
+    if score >= 70:
+        return "良好"
+    if score >= 55:
+        return "一般"
+    return "偏低"
+
+
+def _sleep_analysis(sleep, days, rec_last):
+    """睡眠分析（1.3.0）：结构 / 个人基线 / 结构分 / 睡眠债 / 规律性 / 中文洞察。
+
+    纯分析层：不改电量计算，只把「昨晚睡得怎么样、和平时比如何、欠了多少」
+    讲清楚。数据不足时安全降级（available=False 或分项为 None）。
+    """
+    last = days[-1] if days else None
+    prof = _night_profile(rec_last)
+    if prof is None:
+        return dict(available=False, date=last,
+                    reason="昨晚缺少可用的睡眠分钟数据，无法分析。",
+                    insights=["昨晚没有可用的睡眠记录，睡眠分析暂不可用。"])
+
+    # ---- 个人基线：不含当晚，最近 14 晚 ----
+    base_rows = [_night_profile(sleep.get(d)) for d in days[:-1][-SLEEP_BASE_WINDOW:]]
+    base_rows = [p for p in base_rows if p is not None]
+    baseline = None
+    if len(base_rows) >= 4:
+        deeps = [p["deep_pct"] for p in base_rows if p["deep_pct"] is not None]
+        rems = [p["rem_pct"] for p in base_rows if p["rem_pct"] is not None]
+        scores = [p["score"] for p in base_rows if p.get("score") is not None]
+        baseline = dict(
+            window=SLEEP_BASE_WINDOW, nights=len(base_rows),
+            duration_h=round(_median([p["duration_h"] for p in base_rows]), 2),
+            deep_pct=round(_median(deeps), 1) if deeps else None,
+            rem_pct=round(_median(rems), 1) if rems else None,
+            score=round(_median(scores), 1) if scores else None,
+        )
+    need_h = SLEEP_NEED_H
+    if baseline and baseline.get("duration_h"):
+        need_h = min(9.0, max(6.5, float(baseline["duration_h"])))
+
+    # ---- 作息规律性：近 14 晚（含当晚）就寝/醒来时刻的标准差 ----
+    recent = [_night_profile(sleep.get(d)) for d in days[-SLEEP_BASE_WINDOW:]]
+    recent = [p for p in recent if p is not None]
+    beds = [p["bed_min"] for p in recent if p.get("bed_min") is not None]
+    wakes = [p["wake_min"] for p in recent if p.get("wake_min") is not None]
+    bed_sd = _sd(beds)
+    wake_sd = _sd(wakes)
+    consistency = dict(nights=len(recent),
+                       bed_sd_min=(round(bed_sd) if bed_sd is not None else None),
+                       wake_sd_min=(round(wake_sd) if wake_sd is not None else None))
+
+    # ---- 睡眠债：近 7 晚相对个人需求（需求夹在 6.5–9 小时）----
+    owed = 0.0
+    short = 0
+    n_win = 0
+    for d in days[-SLEEP_DEBT_WINDOW:]:
+        p = _night_profile(sleep.get(d))
+        if p is None:
+            continue
+        n_win += 1
+        gap = need_h - p["duration_h"]
+        if gap > 0:
+            owed += gap
+        if gap > 0.5:
+            short += 1
+    debt = dict(window=SLEEP_DEBT_WINDOW, nights=n_win, need_h=round(need_h, 2),
+                nights_short=short, debt_min=round(owed * 60.0))
+
+    # ---- 结构分（0–100）：时长 40 · 深睡 20 · REM 20 · 连续性 10 · 效率 10 ----
+    awp = prof.get("awake_pct") or 0.0
+    deep_center = ((baseline or {}).get("deep_pct") or SLEEP_DEEP_TARGET)
+    rem_center = ((baseline or {}).get("rem_pct") or SLEEP_REM_TARGET)
+    comp = dict(
+        duration=round(min(40.0, 40.0 * prof["duration_h"] / need_h), 1),
+        deep=(_target_score(prof["deep_pct"], float(deep_center)) if prof["staged"] else None),
+        rem=(_target_score(prof["rem_pct"], float(rem_center)) if prof["staged"] else None),
+        continuity=round(10.0 * max(0.0, 1.0 - max(0.0, awp - 5.0) / 15.0), 1),
+        efficiency=(round(10.0 * min(1.0, max(0.0, (float(prof["eff"]) - 70.0) / 20.0)), 1)
+                    if prof.get("eff") is not None else 5.0),
+    )
+    full = (40.0 + 10.0 + 10.0) + (20.0 if prof["staged"] else 0.0) * 2
+    got = comp["duration"] + comp["continuity"] + comp["efficiency"]
+    if prof["staged"]:
+        got += (comp["deep"] or 0.0) + (comp["rem"] or 0.0)
+    q_score = round(got / full * 100.0) if full else None
+    quality = dict(score=q_score, grade=_sleep_grade(q_score),
+                   components=comp, device_score=prof.get("score"))
+
+    structure = dict(
+        deep_min=round(prof["deep_min"], 1), light_min=round(prof["light_min"], 1),
+        rem_min=round(prof["rem_min"], 1), awake_min=round(prof["awake_min"], 1),
+        naps_min=rec_last.get("naps_min"),
+        deep_pct=(round(prof["deep_pct"], 1) if prof["staged"] else None),
+        light_pct=(round(prof["light_pct"], 1) if prof["staged"] else None),
+        rem_pct=(round(prof["rem_pct"], 1) if prof["staged"] else None),
+        awake_pct=round(awp, 1),
+        unknown_stage_min=(round(prof["unknown_stage_min"], 1) if prof["unknown_stage_min"] else 0.0),
+        staged=prof["staged"],
+    )
+
+    # ---- 近 7 晚趋势 ----
+    trend7 = []
+    for d in days[-SLEEP_DEBT_WINDOW:]:
+        p = _night_profile(sleep.get(d))
+        if p is None:
+            continue
+        trend7.append(dict(
+            day=d, sleep_h=round(p["duration_h"], 2),
+            deep_pct=(round(p["deep_pct"], 1) if p["staged"] else None),
+            rem_pct=(round(p["rem_pct"], 1) if p["staged"] else None),
+            awake_min=round(p["awake_min"], 1),
+            eff=(p["eff"] if p.get("eff") is not None else None),
+            score=p.get("score"),
+        ))
+
+    # ---- 中文洞察（最多 6 条）----
+    ins = []
+    d = prof["duration_h"]
+    if baseline:
+        diff = d - baseline["duration_h"]
+        if abs(diff) < 0.25:
+            ins.append("昨晚睡 %.1f 小时，和近 %d 晚中位基本持平。" % (d, baseline["nights"]))
+        elif diff > 0:
+            ins.append("昨晚睡 %.1f 小时，比近 %d 晚中位多 %.1f 小时。" % (d, baseline["nights"], diff))
+        else:
+            ins.append("昨晚睡 %.1f 小时，比近 %d 晚中位少 %.1f 小时。" % (d, baseline["nights"], abs(diff)))
+    else:
+        ins.append("昨晚睡 %.1f 小时（睡眠历史还不够，暂无个人基线可对比）。" % d)
+    if not prof["staged"]:
+        ins.append("昨晚睡眠未分期（按浅睡计），深睡/REM 结构无法评估。")
+    else:
+        line = "深睡占 %.0f%%、REM 占 %.0f%%" % (prof["deep_pct"], prof["rem_pct"])
+        if baseline and baseline.get("deep_pct") is not None and baseline.get("rem_pct") is not None:
+            gd = prof["deep_pct"] - baseline["deep_pct"]
+            gr = prof["rem_pct"] - baseline["rem_pct"]
+            parts = []
+            if abs(gd) >= 3.0:
+                parts.append("深睡%s平时 %.1f 个百分点" % ("低于" if gd < 0 else "高于", abs(gd)))
+            if abs(gr) >= 5.0:
+                parts.append("REM%s平时 %.1f 个百分点" % ("低于" if gr < 0 else "高于", abs(gr)))
+            if parts:
+                line += "，" + "、".join(parts)
+            else:
+                line += "，结构接近你近 %d 晚的平时水平" % baseline["nights"]
+        ins.append(line + "。")
+    if awp >= 8.0:
+        ins.append("夜间清醒 %d 分钟（占在床 %.0f%%），连续性偏差。" % (round(prof["awake_min"]), awp))
+    elif awp >= 5.0:
+        ins.append("夜间清醒 %d 分钟（占在床 %.0f%%），连续性一般。" % (round(prof["awake_min"]), awp))
+    if debt["debt_min"] >= 60.0:
+        ins.append("近 7 晚有 %d 晚睡不够，累计欠 %.1f 小时，今晚早睡补一补。"
+                   % (debt["nights_short"], debt["debt_min"] / 60.0))
+    elif debt["nights_short"] > 0:
+        ins.append("近 7 晚有 %d 晚偏短，累计欠 %.0f 分钟。" % (debt["nights_short"], debt["debt_min"]))
+    if bed_sd is not None and bed_sd >= 45.0:
+        ins.append("近 %d 晚入睡时间波动约 ±%d 分钟，作息规律些恢复会更稳。" % (len(beds), round(bed_sd)))
+
+    return dict(
+        available=True,
+        date=last,
+        duration_h=round(d, 2),
+        duration_vs_baseline_h=((lambda x: 0.0 if x == 0 else x)(round(d - baseline["duration_h"], 2))
+                                if baseline else None),
+        structure=structure,
+        baseline=baseline,
+        quality=quality,
+        debt=debt,
+        consistency=consistency,
+        trend_7d=trend7,
+        insights=ins[:6],
     )
 
 
