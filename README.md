@@ -32,7 +32,8 @@ print(r["battery"], r["level"]["label"], r["forecast"]["tomorrow_wake"])
 
 ```
 小米身体电量-1.1.0/   算法本体（src/、tests/、docs/、backtest/、examples/、agent/）
-USAGE.md              使用方法（数据来源、调用入口、输出解读、注意事项）
+小米版用法.md          使用方法（数据来源、调用入口、输出解读、注意事项）
+index.html            展示页（自包含单文件，内嵌合成演示数据，可直接用浏览器打开）
 ```
 
 给 AI Agent 的入口是 `小米身体电量-1.1.0/AGENTS.md`（含 5 步工作流、硬规则与常见坑）；`agent/` 目录提供可直接注册的系统提示词、汇报模板与工具 schema。

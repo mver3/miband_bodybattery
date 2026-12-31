@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050607">
+<meta name="color-scheme" content="dark">
+<title>小米身体电量</title>
+<style>
+:root{
+  --bg:#050607;
+  --panel:#0b0f12;
+  --line:rgba(255,255,255,.072);
+  --line-strong:rgba(255,255,255,.13);
+  --text:#eef3ef;
+  --muted:#8d9896;
+  --dim:#5f6a69;
+  --lime:#c9f75a;
+  --cyan:#4fd8e8;
+  --amber:#ffb84d;
+  --red:#ff6b6b;
+  --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);color-scheme:dark}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 42px}
+
+/* topbar */
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:4px 2px 16px;flex-wrap:wrap}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1;color:#f5faf6}
+.brand-sub{margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.brand-sub span{color:#c9d3cf;font-family:var(--mono);font-size:10.5px;margin-left:4px}
+.top-meta{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.02em;text-align:right;white-space:nowrap}
+.top-meta b{color:#b8c4c0;font-weight:500}
+.top-meta .sep{margin:0 5px;color:#3d4746}
+
+/* panel */
+.panel{
+  position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 130px),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:20px;overflow:hidden;
+}
+.eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.15em;color:var(--dim);text-transform:uppercase;line-height:1.2}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.panel-head h2{margin:5px 0 0;font-size:15.5px;font-weight:600;letter-spacing:.015em;color:#f0f5f1}
+.panel-sub{margin:6px 0 0;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  border:1px solid var(--line-strong);border-radius:999px;
+  padding:3px 9px;font-size:10.5px;color:var(--muted);background:rgba(255,255,255,.018);
+}
+.chip.cool{color:#a9e9f0;border-color:rgba(79,216,232,.24);background:rgba(79,216,232,.065)}
+.chip.up{color:#8ee9f2;border-color:rgba(79,216,232,.26);background:rgba(79,216,232,.07)}
+.chip.down{color:#ffd08a;border-color:rgba(255,184,77,.28);background:rgba(255,184,77,.075)}
+.chip.flat{color:#c6d0cc}
+
+/* hero */
+.hero{
+  --level-color:var(--lime);
+  --level-soft:rgba(201,247,90,.12);
+  --level-border:rgba(201,247,90,.32);
+  display:grid;grid-template-columns:196px minmax(0,1fr);gap:26px;align-items:center;
+  padding:26px 28px;margin-top:14px;
+}
+.hero.level-low{--level-color:#ffb84d;--level-soft:rgba(255,184,77,.12);--level-border:rgba(255,184,77,.32)}
+.hero.level-good{--level-color:#c9f75a;--level-soft:rgba(201,247,90,.12);--level-border:rgba(201,247,90,.32)}
+.hero.level-full{--level-color:#4fd8e8;--level-soft:rgba(79,216,232,.12);--level-border:rgba(79,216,232,.3)}
+.hero.level-depleted{--level-color:#ff6b6b;--level-soft:rgba(255,107,107,.11);--level-border:rgba(255,107,107,.3)}
+.gauge{position:relative;width:176px;height:176px;margin:0 auto}
+.gauge svg{display:block;width:176px;height:176px;overflow:visible}
+.gauge-track{fill:none;stroke:rgba(255,255,255,.065);stroke-width:8}
+.gauge-ring{fill:none;stroke:var(--level-color);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.05s cubic-bezier(.2,.8,.2,1)}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px;pointer-events:none}
+.gauge-value{font-family:var(--mono);font-size:47px;font-weight:600;line-height:.96;letter-spacing:-.045em;color:#f7fbf8;font-variant-numeric:tabular-nums}
+.gauge-outof{margin-top:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--dim)}
+.level-badge{
+  margin-top:12px;display:inline-flex;align-items:center;
+  padding:4px 12px;border-radius:999px;border:1px solid var(--level-border);
+  background:var(--level-soft);color:var(--level-color);
+  font-size:11.5px;font-weight:600;letter-spacing:.08em;
+}
+.gauge-caption{margin-top:5px;text-align:center;font-size:10.5px;letter-spacing:.12em;color:var(--dim)}
+.hero-main{min-width:0}
+.hero-kicker{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.hero-kicker .time{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.stat-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:var(--line);gap:1px;
+}
+.stat{background:var(--panel);padding:10px 12px 11px}
+.stat-label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:6px;white-space:nowrap}
+.stat-value{display:block;font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.1;letter-spacing:-.03em;color:#f2f8f3;font-variant-numeric:tabular-nums}
+.stat-value small{font-size:10px;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:2px}
+
+/* charts */
+.chart-panel{padding-bottom:14px;margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px;font-size:11px;color:var(--muted);padding-top:2px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.dot.awake,.dot.wake{background:var(--lime)}
+.dot.sleep,.dot.end{background:var(--cyan)}
+.dot.low{background:var(--amber)}
+.chart-wrap{position:relative;width:100%;min-height:120px}
+.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;border-radius:8px}
+.chart-wrap svg.kb-focus{outline:1px solid rgba(201,247,90,.34);outline-offset:3px}
+.axis-label{fill:#727d7c;font-family:var(--mono);font-size:10px}
+.band-label{font-size:10px;font-weight:600;letter-spacing:.03em}
+.band-label.sleep{fill:rgba(79,216,232,.78)}
+.band-label.awake{fill:rgba(201,247,90,.55)}
+.today-label{fill:#c9f75a!important}
+.crosshair{stroke:rgba(255,255,255,.28);stroke-width:1;stroke-dasharray:2 3;opacity:0;transition:opacity .12s ease;pointer-events:none}
+.hover-dot{opacity:0;transition:opacity .12s ease;pointer-events:none}
+.area-fill{opacity:0;animation:fadeIn .8s ease .12s forwards}
+.curve-seg{stroke-dasharray:1;stroke-dashoffset:1;animation:drawLine .55s cubic-bezier(.2,.7,.2,1) forwards}
+.tooltip{
+  position:absolute;left:0;top:0;z-index:8;pointer-events:none;
+  min-width:96px;max-width:230px;padding:8px 10px;border-radius:10px;
+  background:#0e1417;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 14px 34px rgba(0,0,0,.5);
+  opacity:0;transform:translate(-999px,-999px);transition:opacity .14s ease;
+}
+.tooltip.show{opacity:1}
+.tip-time,.tip-date{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.02em;line-height:1.4}
+.tip-date{color:#dce6e1;margin-bottom:3px}
+.tip-value{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1.15;color:#f6fbf7;letter-spacing:-.03em}
+.tip-value small{font-size:10px;color:var(--dim);font-weight:400;margin-left:4px;letter-spacing:0}
+.tip-phase{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tip-phase.sleep{color:var(--cyan)}
+.tip-phase.awake{color:var(--lime)}
+.tip-row{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;line-height:1.65}
+.tip-row span{color:var(--muted);white-space:nowrap}
+.tip-row b{font-family:var(--mono);font-weight:600;color:#e9f0ec;white-space:nowrap}
+.tip-sep{height:1px;background:rgba(255,255,255,.08);margin:5px 0}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}
+.sleep-panel{grid-column:span 7}
+.hrv-panel{grid-column:span 5}
+.forecast-panel{grid-column:span 12}
+
+/* sleep */
+.sleep-facts{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);gap:1px;
+}
+.sleep-fact{background:var(--panel);padding:10px 12px 11px}
+.sleep-fact > span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:6px;white-space:nowrap}
+.sleep-fact b{display:block;font-family:var(--mono);font-size:15px;font-weight:600;line-height:1.1;color:#eaf2ed;font-variant-numeric:tabular-nums}
+.sleep-fact b small{font-size:9.5px;color:var(--dim);font-weight:400;margin-left:2px}
+.stage-composition{display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.055);margin:16px 0 8px}
+.stage-composition .seg{display:block;height:100%;width:0;transition:width .95s cubic-bezier(.2,.8,.2,1)}
+.stage-composition .seg.deep{background:linear-gradient(90deg,#5d6df5,#8b7cff)}
+.stage-composition .seg.light{background:linear-gradient(90deg,#2b9fb0,#4fd8e8)}
+.stage-composition .seg.rem{background:linear-gradient(90deg,#1d9b88,#2dd4bf)}
+.stage-composition-labels{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10.5px;color:var(--muted);margin-bottom:15px}
+.stage-composition-labels span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.stage-composition-labels b{font-family:var(--mono);color:#dbe5e0;font-weight:500}
+.stage-list{display:grid;gap:12px}
+.stage-row{display:grid;gap:5px}
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.stage-name{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#d9e2de}
+.stage-share{font-family:var(--mono);font-size:10px;color:var(--dim);margin-left:1px}
+.swatch{width:8px;height:8px;border-radius:2px;display:inline-block}
+.swatch.deep{background:#7c8cff}
+.swatch.light{background:var(--cyan)}
+.swatch.rem{background:#2dd4bf}
+.stage-points{font-family:var(--mono);font-size:14.5px;font-weight:600;color:#f1f7f2;font-variant-numeric:tabular-nums}
+.stage-points small{font-size:10px;color:var(--dim);font-weight:400;margin-left:2px}
+.stage-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.stage-bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .95s cubic-bezier(.2,.8,.2,1)}
+.stage-row[data-stage="deep"] .stage-bar i{background:linear-gradient(90deg,#5d6df5,#8b7cff)}
+.stage-row[data-stage="light"] .stage-bar i{background:linear-gradient(90deg,#2b9fb0,#4fd8e8)}
+.stage-row[data-stage="rem"] .stage-bar i{background:linear-gradient(90deg,#1d9b88,#2dd4bf)}
+.stage-meta{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.analysis-tile{border:1px solid var(--line);background:rgba(255,255,255,.022);border-radius:10px;padding:10px 12px}
+.analysis-tile>span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:5px}
+.analysis-tile b{display:block;font-family:var(--mono);font-size:15px;font-weight:600;line-height:1.1;color:#e9f1ec;font-variant-numeric:tabular-nums}
+.analysis-tile b small{font-size:9.5px;color:var(--dim);font-weight:400;margin-left:2px}
+.analysis-tile>small{display:block;margin-top:4px;font-size:10px;color:var(--dim);font-family:var(--mono)}
+
+/* hrv */
+.hrv-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:1px}
+.big-metric{display:flex;align-items:baseline;gap:6px}
+.big-metric span{font-family:var(--mono);font-size:35px;font-weight:600;line-height:1;letter-spacing:-.04em;color:#f3f9f4;font-variant-numeric:tabular-nums}
+.big-metric small{font-size:10px;color:var(--muted)}
+.hrv-delta{font-family:var(--mono);font-size:17px;font-weight:600;line-height:1.2;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:#c7d1cd;font-variant-numeric:tabular-nums}
+.hrv-delta.up{color:#8ee9f2;border-color:rgba(79,216,232,.24);background:rgba(79,216,232,.06)}
+.hrv-delta.down{color:#ffd08a;border-color:rgba(255,184,77,.26);background:rgba(255,184,77,.06)}
+.hrv-track{position:relative;height:8px;margin:20px 0 6px;border-radius:99px;background:rgba(255,255,255,.055);overflow:hidden}
+.hrv-band{position:absolute;top:0;bottom:0;background:rgba(79,216,232,.14);border-left:1px solid rgba(79,216,232,.26);border-right:1px solid rgba(79,216,232,.26)}
+.hrv-base{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.3)}
+.hrv-marker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--cyan);border:2px solid #0b0f12;box-shadow:0 0 0 3px rgba(79,216,232,.16);transform:translate(-50%,-50%)}
+.hrv-track-labels{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--dim);font-family:var(--mono)}
+.hrv-baseline-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:1px solid var(--line);margin-top:12px;font-size:10.5px;color:var(--muted)}
+.hrv-baseline-row b{font-family:var(--mono);font-size:12px;font-weight:600;color:#e6efea}
+.impact{display:flex;align-items:flex-start;gap:8px;margin-top:13px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.022);font-size:11px;line-height:1.6;color:var(--muted)}
+.impact .arrow{flex:0 0 auto;font-family:var(--mono);font-size:13px;line-height:1.35;color:var(--cyan)}
+.impact.neutral .arrow{color:#c6d0cc}
+.impact b{color:#dbe5e0;font-weight:600}
+
+/* forecast */
+.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-top:13px}
+.mini-grid>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0 0;border-top:1px solid var(--line)}
+.mini-grid span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.mini-grid b{font-family:var(--mono);font-size:11px;font-weight:500;color:#dbe5e0;text-align:right}
+.forecast-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.forecast-main{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:1px}
+.forecast-big{display:flex;align-items:baseline;gap:7px}
+.forecast-big span{font-family:var(--mono);font-size:47px;font-weight:600;line-height:1;letter-spacing:-.045em;color:var(--lime);font-variant-numeric:tabular-nums}
+.forecast-big small{font-size:10.5px;color:var(--muted)}
+.forecast-brief{display:grid;gap:5px;min-width:124px}
+.forecast-brief>div{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+.forecast-brief span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.forecast-brief b{font-family:var(--mono);font-size:13px;font-weight:600;color:#e7efea}
+.scenario-list{display:grid;gap:9px;padding-left:24px;border-left:1px solid var(--line)}
+.scenario-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:11px;color:var(--muted)}
+.scenario-top b{font-family:var(--mono);font-size:12px;font-weight:600;color:#eaf1ed}
+.scenario-top b.neg{color:#ffb84d}
+.scenario-top small{font-family:var(--mono);font-size:10px;color:var(--dim);margin-left:5px;font-weight:400}
+.scenario-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.055);overflow:hidden;margin-top:5px}
+.scenario-bar i{display:block;height:100%;border-radius:99px;width:0;background:rgba(201,247,90,.62);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.scenario.is-late .scenario-bar i{background:rgba(255,184,77,.72)}
+
+/* trend */
+.trend-panel .legend{font-size:10.5px}
+
+/* footer */
+.footer{margin-top:22px;padding:16px 2px 0;border-top:1px solid var(--line);font-size:10.5px;line-height:1.7;color:var(--dim)}
+.foot-meta{display:flex;flex-wrap:wrap;gap:3px 12px;font-family:var(--mono)}
+.foot-meta b{color:#aab6b2;font-weight:500}
+
+/* motion */
+.reveal{opacity:0;transform:translateY(9px);animation:reveal .68s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes reveal{to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes softPulse{0%,100%{opacity:.18;transform:scale(.85)}50%{opacity:.42;transform:scale(1.15)}}
+.pulse-ring{transform-box:fill-box;transform-origin:center;animation:softPulse 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* responsive */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:16px;padding:22px 20px}
+  .gauge{width:166px;height:166px}
+  .gauge svg{width:166px;height:166px}
+  .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sleep-panel,.hrv-panel,.forecast-panel{grid-column:span 12}
+  .bento{grid-template-columns:1fr}
+  .forecast-grid{grid-template-columns:1fr;gap:14px}
+  .scenario-list{padding-left:0;border-left:none;border-top:1px solid var(--line);padding-top:13px}
+}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 30px}
+  .panel{padding:16px;border-radius:16px}
+  .hero{padding:18px 16px;margin-top:12px}
+  .topbar{padding-bottom:12px}
+  .brand-name{font-size:15px}
+  .top-meta{font-size:10px;white-space:normal;text-align:left}
+  .gauge{width:158px;height:158px}
+  .gauge svg{width:158px;height:158px}
+  .gauge-value{font-size:42px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:9px 11px 10px}
+  .stat-value{font-size:19px}
+  .hero-kicker{margin-bottom:13px}
+  .panel-head h2{font-size:14.5px}
+  .chart-panel{padding:16px 12px 12px}
+  .chart-panel .panel-head{padding:0 4px}
+  .legend{gap:4px 10px;font-size:10.5px}
+  .sleep-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sleep-fact{padding:9px 11px 10px}
+  .analysis-grid{grid-template-columns:1fr}
+  .forecast-big span{font-size:40px}
+  .forecast-main{gap:12px}
+  .forecast-brief{grid-template-columns:1fr 1fr;gap:0 14px;min-width:0;flex:1 1 100%}
+  .forecast-brief>div{gap:4px}
+  .bento{gap:12px}
+  .footer{padding-top:14px}
+}
+@media (max-width:380px){
+  .gauge{width:148px;height:148px}
+  .gauge svg{width:148px;height:148px}
+  .gauge-value{font-size:39px}
+  .stat-label{font-size:10px}
+  .stat-value{font-size:18px}
+  .forecast-big span{font-size:37px}
+  .sleep-fact b{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-name">小米身体电量</div>
+      <div class="brand-sub">算法版本 <span>1.1.0</span></div>
+    </div>
+    <div class="top-meta">
+      <b id="metaNow">—</b><span class="sep">·</span><span id="metaSource">—</span>
+    </div>
+  </header>
+
+  <h1 class="sr-only">小米身体电量仪表盘</h1>
+
+  <section class="hero panel reveal" id="hero">
+    <div class="gauge-col">
+      <div class="gauge">
+        <svg viewBox="0 0 176 176" aria-hidden="true">
+          <circle class="gauge-track" cx="88" cy="88" r="72"></circle>
+          <circle class="gauge-ring" id="gaugeRing" cx="88" cy="88" r="72" transform="rotate(-90 88 88)"></circle>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-value" id="batteryValue">—</div>
+          <div class="gauge-outof">/ 100</div>
+          <div class="level-badge" id="levelBadge">—</div>
+        </div>
+      </div>
+      <div class="gauge-caption">当前身体电量</div>
+    </div>
+    <div class="hero-main">
+      <div class="hero-kicker">
+        <div class="eyebrow">当前读数</div>
+        <div class="time" id="heroTime">—</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">今晨醒来</span><span class="stat-value" id="statWake">—</span></div>
+        <div class="stat"><span class="stat-label">今日已充</span><span class="stat-value" id="statCharge">—</span></div>
+        <div class="stat"><span class="stat-label">今日已耗</span><span class="stat-value" id="statDischarge">—</span></div>
+        <div class="stat"><span class="stat-label">今晚 24:00</span><span class="stat-value" id="statEnd">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel chart-panel reveal" id="intradayPanel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">24 HOURS</div>
+        <h2>电量曲线</h2>
+      </div>
+      <div class="legend">
+        <span><i class="dot awake"></i>清醒放电</span>
+        <span><i class="dot sleep"></i>睡眠充电</span>
+      </div>
+    </div>
+    <div class="chart-wrap" id="intradayWrap">
+      <svg id="intradayChart" role="img" tabindex="0" aria-label="最近 24 小时身体电量曲线，可双指缩放、拖动查看每个数据点"></svg>
+      <div class="tooltip" id="intradayTip"></div>
+    </div>
+  </section>
+
+  <div class="bento">
+    <section class="panel sleep-panel reveal">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">SLEEP</div>
+          <h2>睡眠充电明细</h2>
+        </div>
+      </div>
+      <div class="sleep-facts">
+        <div class="sleep-fact"><span>入睡</span><b id="sleepStart">—</b></div>
+        <div class="sleep-fact"><span>醒来</span><b id="sleepEnd">—</b></div>
+        <div class="sleep-fact"><span>实际睡眠</span><b><span id="sleepAsleep">—</span><small>分钟</small></b></div>
+        <div class="sleep-fact"><span>卧床</span><b><span id="sleepInBed">—</span><small>分钟</small></b></div>
+      </div>
+      <div class="stage-composition" aria-hidden="true">
+        <i class="seg deep" id="compDeep"></i>
+        <i class="seg light" id="compLight"></i>
+        <i class="seg rem" id="compRem"></i>
+      </div>
+      <div class="stage-composition-labels">
+        <span><i class="swatch deep"></i>深睡 <b id="compDeepText">—</b></span>
+        <span><i class="swatch light"></i>浅睡 <b id="compLightText">—</b></span>
+        <span><i class="swatch rem"></i>REM <b id="compRemText">—</b></span>
+      </div>
+      <div class="stage-list" id="stageList"></div>
+      <div class="analysis-grid">
+        <div class="analysis-tile">
+          <span>浅睡 + REM</span>
+          <b><span id="lightRemMin">—</span><small>分钟</small></b>
+          <small id="lightRemPct">—</small>
+        </div>
+        <div class="analysis-tile">
+          <span>清醒</span>
+          <b><span id="awakeMin">—</span><small>分钟</small></b>
+          <small id="awakePct">—</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hrv-panel reveal">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">HRV</div>
+          <h2>HRV 相对基线</h2>
+        </div>
+        <span class="chip flat" id="hrvStatus">—</span>
+      </div>
+      <div class="hrv-main">
+        <div class="big-metric"><span id="hrvAvg">—</span><small>平均值</small></div>
+        <div class="hrv-delta" id="hrvDelta">—</div>
+      </div>
+      <div class="hrv-track" aria-hidden="true">
+        <div class="hrv-band" id="hrvBandEl"></div>
+        <div class="hrv-base" id="hrvBaseEl"></div>
+        <div class="hrv-marker" id="hrvMarkerEl"></div>
+      </div>
+      <div class="hrv-track-labels"><span>低于基线</span><span>基线</span><span>高于基线</span></div>
+      <div class="hrv-baseline-row"><span>个人基线</span><b id="hrvBaseline">—</b></div>
+      <p class="impact neutral" id="hrvImpact"><span class="arrow">→</span><span>—</span></p>
+    </section>
+
+    <section class="panel forecast-panel reveal">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">FORECAST</div>
+          <h2>明早电量预测</h2>
+        </div>
+        <span class="chip cool">按平时作息</span>
+      </div>
+      <div class="forecast-grid">
+        <div class="forecast-left">
+          <div class="forecast-main">
+            <div class="forecast-big"><span id="tomorrowWake">—</span><small>明早醒来</small></div>
+            <div class="forecast-brief">
+              <div><span>今晚睡前最低</span><b id="tonightMin">—</b></div>
+              <div><span>夜间回充</span><b id="sleepGain">—</b></div>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div><span>今晚 24:00</span><b id="forecastEnd">—</b></div>
+            <div><span>平时入睡</span><b id="bedtime">—</b></div>
+          </div>
+        </div>
+        <div class="scenario-list" id="scenarioList"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel chart-panel trend-panel reveal" id="trendPanel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">7 DAYS</div>
+        <h2>多天电量趋势</h2>
+        <div class="panel-sub" id="trendSub">—</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot wake"></i>醒来</span>
+        <span><i class="dot low"></i>日内最低</span>
+        <span><i class="dot end"></i>日终</span>
+      </div>
+    </div>
+    <div class="chart-wrap" id="trendWrap">
+      <svg id="trendChart" role="img" tabindex="0" aria-label="最近多天身体电量趋势，可点按或拖动查看每天明细"></svg>
+      <div class="tooltip" id="trendTip"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="foot-meta">
+      <span>算法 <b id="footAlgo">—</b></span>
+      <span>版本 <b id="footVersion">—</b></span>
+      <span>数据时间 <b id="footNow">—</b></span>
+      <span>来源 <b id="footSource">—</b></span>
+    </div>
+  </footer>
+</main>
+
+<script id="payload" type="application/json">{"result":{"algo":"mi_battery","version":"1.1.0","sourceLabel":"小米","now":"2026-12-30T20:00:00","battery":50.6,"bWakeToday":94.9,"bEndToday":37.0,"level":{"key":"low","label":"偏低"},"drain":{"today_charge":50.8,"today_discharge":45.2},"components":{"sleep":{"deep_min":60.0,"light_min":270.0,"rem_min":120.0,"awake_min":10.0},"hrv":{"avg":50.0,"baseline":50.0,"delta_pct":0.0,"baseline_band_pct":15}},"forecast":{"tonight_min":39.8,"tomorrow_wake":100.0,"bEndToday":37.0,"sleep_gain":60.2,"typical_bedtime":"23:10"},"scenarios":[{"key":"plan","label":"按平时作息","tomorrow_wake":100.0,"gain_vs_plan":0.0},{"key":"more_sleep","label":"今晚多睡 1 小时","tomorrow_wake":100.0,"gain_vs_plan":0.0},{"key":"late_bed","label":"今晚晚睡 1 小时、明早照起","tomorrow_wake":97.0,"gain_vs_plan":-3.0}],"trend":[{"day":"2026-12-24","wake":94.9,"low":40.3,"end":47.8,"charge":58.3,"discharge":55.5,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":39.1},{"day":"2026-12-25","wake":94.9,"low":38.7,"end":46.2,"charge":59.7,"discharge":57.1,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":42.1},{"day":"2026-12-26","wake":95.0,"low":41.7,"end":49.2,"charge":61.3,"discharge":54.1,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":36.1},{"day":"2026-12-27","wake":94.9,"low":40.3,"end":47.8,"charge":58.3,"discharge":55.5,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":39.1},{"day":"2026-12-28","wake":94.9,"low":38.7,"end":46.2,"charge":59.7,"discharge":57.1,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":42.1},{"day":"2026-12-29","wake":95.0,"low":41.7,"end":49.2,"charge":61.3,"discharge":54.1,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":36.1},{"day":"2026-12-30","wake":94.9,"low":50.6,"end":null,"charge":50.8,"discharge":45.2,"sleep_h":7.67,"hrv_delta_pct":0.0,"stress_avg":39.1}]},"display":{"today":"2026-12-30","sleep_window":{"start":"2026-12-29T23:10:00","end":"2026-12-30T06:50:00","start_min":190,"end_min":650},"phases":[{"key":"awake_evening","label":"清醒放电","start":0,"end":190,"kind":"awake"},{"key":"sleep","label":"睡眠充电","start":190,"end":650,"kind":"sleep"},{"key":"awake_day","label":"清醒放电","start":650,"end":1440,"kind":"awake"}],"points":[{"t":"20:00","b":51.8,"m":0,"phase":"awake"},{"t":"20:30","b":50.2,"m":30,"phase":"awake"},{"t":"21:00","b":48.6,"m":60,"phase":"awake"},{"t":"21:30","b":47.1,"m":90,"phase":"awake"},{"t":"22:00","b":45.6,"m":120,"phase":"awake"},{"t":"22:30","b":44.0,"m":150,"phase":"awake"},{"t":"23:00","b":42.5,"m":180,"phase":"awake"},{"t":"23:30","b":43.7,"m":210,"phase":"sleep"},{"t":"00:00","b":49.2,"m":240,"phase":"sleep"},{"t":"00:30","b":56.2,"m":270,"phase":"sleep"},{"t":"01:00","b":61.7,"m":300,"phase":"sleep"},{"t":"01:30","b":65.7,"m":330,"phase":"sleep"},{"t":"02:00","b":69.7,"m":360,"phase":"sleep"},{"t":"02:30","b":73.7,"m":390,"phase":"sleep"},{"t":"03:00","b":77.7,"m":420,"phase":"sleep"},{"t":"03:30","b":81.7,"m":450,"phase":"sleep"},{"t":"04:00","b":85.7,"m":480,"phase":"sleep"},{"t":"04:30","b":89.7,"m":510,"phase":"sleep"},{"t":"05:00","b":93.7,"m":540,"phase":"sleep"},{"t":"05:30","b":97.7,"m":570,"phase":"sleep"},{"t":"06:00","b":100.0,"m":600,"phase":"sleep"},{"t":"06:30","b":100.0,"m":630,"phase":"sleep"},{"t":"07:00","b":94.9,"m":660,"phase":"awake"},{"t":"07:30","b":93.2,"m":690,"phase":"awake"},{"t":"08:00","b":91.5,"m":720,"phase":"awake"},{"t":"08:30","b":89.8,"m":750,"phase":"awake"},{"t":"09:00","b":88.1,"m":780,"phase":"awake"},{"t":"09:30","b":86.4,"m":810,"phase":"awake"},{"t":"10:00","b":84.7,"m":840,"phase":"awake"},{"t":"10:30","b":83.0,"m":870,"phase":"awake"},{"t":"11:00","b":81.2,"m":900,"phase":"awake"},{"t":"11:30","b":79.5,"m":930,"phase":"awake"},{"t":"12:00","b":77.8,"m":960,"phase":"awake"},{"t":"12:30","b":76.1,"m":990,"phase":"awake"},{"t":"13:00","b":74.4,"m":1020,"phase":"awake"},{"t":"13:30","b":72.7,"m":1050,"phase":"awake"},{"t":"14:00","b":71.0,"m":1080,"phase":"awake"},{"t":"14:30","b":69.3,"m":1110,"phase":"awake"},{"t":"15:00","b":67.6,"m":1140,"phase":"awake"},{"t":"15:30","b":65.8,"m":1170,"phase":"awake"},{"t":"16:00","b":64.1,"m":1200,"phase":"awake"},{"t":"16:30","b":62.4,"m":1230,"phase":"awake"},{"t":"17:00","b":60.7,"m":1260,"phase":"awake"},{"t":"17:30","b":59.0,"m":1290,"phase":"awake"},{"t":"18:00","b":57.3,"m":1320,"phase":"awake"},{"t":"18:30","b":55.6,"m":1350,"phase":"awake"},{"t":"19:00","b":53.9,"m":1380,"phase":"awake"},{"t":"19:30","b":52.2,"m":1410,"phase":"awake"},{"t":"20:00","b":50.6,"m":1440,"phase":"awake"}],"stage_charge":[{"key":"deep","label":"深睡","minutes":60.0,"rate_per_hour":14.0,"points":14.0},{"key":"light","label":"浅睡","minutes":270.0,"rate_per_hour":8.0,"points":36.0},{"key":"rem","label":"REM","minutes":120.0,"rate_per_hour":8.0,"points":16.0}],"sleep_analysis":{"asleep_min":450.0,"in_bed_min":460.0,"asleep_hours":7.5,"in_bed_hours":7.67,"deep_pct":13.3,"light_pct":60.0,"rem_pct":26.7,"light_rem_min":390.0,"light_rem_pct":86.7,"awake_pct":2.2}}}</script>
+<script>
+(function () {
+  'use strict';
+
+  var payload = JSON.parse(document.getElementById('payload').textContent);
+  var R = payload.result;
+  var D = payload.display;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var f1 = function (v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(1); };
+  var f2 = function (v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(2); };
+  var raw = function (v) { return (v === null || v === undefined) ? '—' : String(v); };
+  var signed1 = function (v) {
+    if (v === null || v === undefined) return '—';
+    var n = Number(v);
+    return (n > 0 ? '+' : '') + n.toFixed(1);
+  };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var clockLabel = function (minutes, startMin) {
+    var total = ((startMin + minutes) % 1440 + 1440) % 1440;
+    var hh = Math.floor(total / 60);
+    var mm = Math.round(total % 60);
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  };
+  function setText(id, value) { var el = $(id); if (el) el.textContent = value; }
+
+  /* ---------------- scalar copy from the authoritative result ---------------- */
+  setText('metaNow', R.now.replace('T', ' ').slice(0, 16));
+  setText('metaSource', R.sourceLabel);
+  setText('heroTime', R.now.replace('T', ' ').slice(0, 16));
+  setText('batteryValue', f1(R.battery));
+  setText('levelBadge', R.level.label);
+  setText('statWake', f1(R.bWakeToday));
+  setText('statCharge', f1(R.drain.today_charge));
+  setText('statDischarge', f1(R.drain.today_discharge));
+  setText('statEnd', f1(R.bEndToday));
+  setText('footAlgo', R.algo);
+  setText('footVersion', R.version);
+  setText('footNow', R.now);
+  setText('footSource', R.sourceLabel);
+  $('hero').className = 'hero panel reveal level-' + R.level.key;
+
+  /* ---------------- sleep detail ---------------- */
+  var cs = R.components.sleep;
+  var sa = D.sleep_analysis;
+  var sw = D.sleep_window;
+  setText('sleepStart', sw.start.slice(11, 16));
+  setText('sleepEnd', sw.end.slice(11, 16));
+  setText('sleepAsleep', f1(sa.asleep_min));
+  setText('sleepInBed', f1(sa.in_bed_min));
+  setText('compDeepText', f1(sa.deep_pct) + '%');
+  setText('compLightText', f1(sa.light_pct) + '%');
+  setText('compRemText', f1(sa.rem_pct) + '%');
+  setText('lightRemMin', f1(sa.light_rem_min));
+  setText('lightRemPct', '占实际睡眠 ' + f1(sa.light_rem_pct) + '%');
+  setText('awakeMin', f1(cs.awake_min));
+  setText('awakePct', '占卧床 ' + f1(sa.awake_pct) + '%');
+
+  var compBars = [
+    { el: $('compDeep'), pct: sa.deep_pct },
+    { el: $('compLight'), pct: sa.light_pct },
+    { el: $('compRem'), pct: sa.rem_pct }
+  ];
+  var maxStagePoints = Math.max.apply(null, D.stage_charge.map(function (s) { return s.points; }));
+  var stageList = $('stageList');
+  var barsToAnimate = [];
+  D.stage_charge.forEach(function (s) {
+    var pct = sa[s.key + '_pct'];
+    var row = document.createElement('div');
+    row.className = 'stage-row';
+    row.setAttribute('data-stage', s.key);
+    var head = document.createElement('div');
+    head.className = 'stage-head';
+    var name = document.createElement('span');
+    name.className = 'stage-name';
+    var swatch = document.createElement('i');
+    swatch.className = 'swatch ' + s.key;
+    name.appendChild(swatch);
+    name.appendChild(document.createTextNode(s.label));
+    var share = document.createElement('span');
+    share.className = 'stage-share';
+    share.textContent = f1(pct) + '%';
+    name.appendChild(share);
+    var pts = document.createElement('span');
+    pts.className = 'stage-points';
+    pts.appendChild(document.createTextNode(f1(s.points)));
+    var ptsUnit = document.createElement('small');
+    ptsUnit.textContent = '点';
+    pts.appendChild(ptsUnit);
+    head.appendChild(name);
+    head.appendChild(pts);
+    var bar = document.createElement('div');
+    bar.className = 'stage-bar';
+    var fill = document.createElement('i');
+    fill.dataset.width = (s.points / maxStagePoints * 100).toFixed(1) + '%';
+    bar.appendChild(fill);
+    barsToAnimate.push(fill);
+    var meta = document.createElement('div');
+    meta.className = 'stage-meta';
+    var m1 = document.createElement('span');
+    m1.textContent = f1(s.minutes) + ' 分钟';
+    var m2 = document.createElement('span');
+    m2.textContent = (Number.isInteger(s.rate_per_hour) ? s.rate_per_hour : f1(s.rate_per_hour)) + ' 点/小时';
+    meta.appendChild(m1);
+    meta.appendChild(m2);
+    row.appendChild(head);
+    row.appendChild(bar);
+    row.appendChild(meta);
+    stageList.appendChild(row);
+  });
+
+  /* ---------------- hrv ---------------- */
+  var hv = R.components.hrv;
+  setText('hrvAvg', f1(hv.avg));
+  setText('hrvBaseline', f1(hv.baseline));
+  var delta = hv.delta_pct;
+  var deltaEl = $('hrvDelta');
+  deltaEl.textContent = (delta === null || delta === undefined) ? '—' : signed1(delta) + '%';
+  var statusEl = $('hrvStatus');
+  var impactEl = $('hrvImpact');
+  var arrowEl = impactEl.querySelector('.arrow');
+  var impactText = impactEl.querySelector('span:last-child');
+  if (delta === null || delta === undefined) {
+    statusEl.textContent = '无基线';
+    statusEl.className = 'chip flat';
+    impactEl.className = 'impact neutral';
+    arrowEl.textContent = '·';
+    impactText.textContent = '影响方向：未知 — 缺少 HRV 基线，无法判断相对状态。';
+    deltaEl.className = 'hrv-delta';
+  } else if (Number(delta) > 0) {
+    statusEl.textContent = '高于基线';
+    statusEl.className = 'chip up';
+    deltaEl.className = 'hrv-delta up';
+    impactEl.className = 'impact';
+    arrowEl.textContent = '↑';
+    impactText.textContent = '影响方向：正向 — HRV 高于个人基线，放电速度减缓，电量消耗更慢。';
+  } else if (Number(delta) < 0) {
+    statusEl.textContent = '低于基线';
+    statusEl.className = 'chip down';
+    deltaEl.className = 'hrv-delta down';
+    impactEl.className = 'impact';
+    arrowEl.textContent = '↓';
+    impactText.textContent = '影响方向：负向 — HRV 低于个人基线，放电速度加快，电量消耗更快。';
+  } else {
+    statusEl.textContent = '持平';
+    statusEl.className = 'chip flat';
+    impactEl.className = 'impact neutral';
+    arrowEl.textContent = '→';
+    impactText.textContent = '影响方向：中性 — HRV 与个人基线持平，不修正放电速度。';
+  }
+
+  if (hv.baseline !== null && hv.baseline !== undefined && hv.avg !== null && hv.avg !== undefined) {
+    var baseline = Number(hv.baseline);
+    var bandPct = Number(hv.baseline_band_pct || 0);
+    var lo = baseline * 0.7;
+    var hi = baseline * 1.3;
+    var pos = function (v) { return clamp((v - lo) / (hi - lo), 0, 1) * 100; };
+    var bandLo = pos(baseline * (1 - bandPct / 100));
+    var bandHi = pos(baseline * (1 + bandPct / 100));
+    $('hrvBandEl').style.left = bandLo.toFixed(2) + '%';
+    $('hrvBandEl').style.width = Math.max(0, bandHi - bandLo).toFixed(2) + '%';
+    $('hrvBaseEl').style.left = pos(baseline).toFixed(2) + '%';
+    $('hrvMarkerEl').style.left = pos(Number(hv.avg)).toFixed(2) + '%';
+  }
+
+  /* ---------------- forecast ---------------- */
+  var fc = R.forecast;
+  setText('tomorrowWake', f1(fc.tomorrow_wake));
+  setText('tonightMin', f1(fc.tonight_min));
+  setText('sleepGain', f1(fc.sleep_gain));
+  setText('forecastEnd', f1(fc.bEndToday));
+  setText('bedtime', raw(fc.typical_bedtime));
+  var scenarioList = $('scenarioList');
+  var scenarioBars = [];
+  (R.scenarios || []).forEach(function (s) {
+    var row = document.createElement('div');
+    row.className = 'scenario' + (s.key === 'late_bed' ? ' is-late' : '');
+    var top = document.createElement('div');
+    top.className = 'scenario-top';
+    var label = document.createElement('span');
+    label.textContent = s.label;
+    var valueWrap = document.createElement('b');
+    valueWrap.textContent = f1(s.tomorrow_wake);
+    var gain = document.createElement('small');
+    gain.textContent = '较平时 ' + (Number(s.gain_vs_plan) > 0 ? '+' : '') + f1(s.gain_vs_plan);
+    valueWrap.appendChild(gain);
+    if (Number(s.gain_vs_plan) < 0) valueWrap.className = 'neg';
+    top.appendChild(label);
+    top.appendChild(valueWrap);
+    var bar = document.createElement('div');
+    bar.className = 'scenario-bar';
+    var fill = document.createElement('i');
+    fill.dataset.width = clamp(Number(s.tomorrow_wake), 0, 100).toFixed(1) + '%';
+    bar.appendChild(fill);
+    scenarioBars.push(fill);
+    row.appendChild(top);
+    row.appendChild(bar);
+    scenarioList.appendChild(row);
+  });
+
+  /* ---------------- gauge + bar animation ---------------- */
+  var ring = $('gaugeRing');
+  var radius = 72;
+  var circumference = 2 * Math.PI * radius;
+  ring.style.strokeDasharray = circumference.toFixed(2);
+  ring.style.strokeDashoffset = circumference.toFixed(2);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      ring.style.strokeDashoffset = (circumference * (1 - clamp(Number(R.battery), 0, 100) / 100)).toFixed(2);
+      compBars.forEach(function (b) { b.el.style.width = clamp(Number(b.pct), 0, 100).toFixed(1) + '%'; });
+      barsToAnimate.forEach(function (fill) { fill.style.width = fill.dataset.width; });
+      scenarioBars.forEach(function (fill) { fill.style.width = fill.dataset.width; });
+    });
+  });
+
+  /* ---------------- trend subtitle ---------------- */
+  var trend = R.trend || [];
+  if (trend.length) {
+    setText('trendSub', trend.length + ' 天 · ' + trend[0].day.slice(5).replace('-', '/') + ' — ' + trend[trend.length - 1].day.slice(5).replace('-', '/'));
+  }
+  if (trend.length <= 1) $('trendPanel').hidden = true;
+
+  /* ---------------- SVG helpers ---------------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return e;
+  }
+  function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function bindChart(svg, onMove, onLeave) {
+    var active = false;
+    var handle = function (ev) {
+      var rect = svg.getBoundingClientRect();
+      onMove(ev.clientX - rect.left, ev.clientY - rect.top, ev);
+    };
+    svg.addEventListener('pointerdown', function (ev) {
+      active = true;
+      svg.classList.remove('kb-focus');
+      if (svg.setPointerCapture) { try { svg.setPointerCapture(ev.pointerId); } catch (e) {} }
+      handle(ev);
+    });
+    svg.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType === 'mouse' || active) handle(ev);
+    });
+    svg.addEventListener('pointerup', function () { active = false; });
+    svg.addEventListener('pointercancel', function () { active = false; });
+    svg.addEventListener('pointerleave', function (ev) {
+      if (ev.pointerType === 'mouse') onLeave();
+    });
+    document.addEventListener('pointerdown', function (ev) {
+      if (!svg.contains(ev.target)) onLeave();
+    });
+    svg.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        svg.classList.add('kb-focus');
+        var dir = ev.key === 'ArrowLeft' ? -1 : 1;
+        onMove(null, null, { key: ev.key, dir: dir });
+      } else if (ev.key === 'Escape') {
+        svg.classList.remove('kb-focus');
+        onLeave();
+      }
+    });
+  }
+
+  /* ---------------- intraday chart (zoomable) ---------------- */
+  var intradayGeo = null;
+  var intradayIndex = -1;
+  var intradayView = { start: 0, end: 1440 };
+  var intradayBound = false;
+  var intradayAnimated = false;
+  var intradayAnim = 0;
+  var intradayMinSpan = 60;
+  var lastTap = { time: 0, x: 0, y: 0 };
+  var intradaySvg = $('intradayChart');
+  var intradayTip = $('intradayTip');
+
+  function tickStep(span) {
+    var steps = [10, 15, 30, 60, 120, 240];
+    var ideal = span / 6;
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i] >= ideal) return steps[i];
+    }
+    return 240;
+  }
+  function clockMin(t) {
+    var p = t.split(':');
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
+  function clockLabelAbs(abs) {
+    var total = ((abs % 1440) + 1440) % 1440;
+    var hh = Math.floor(total / 60);
+    var mm = Math.round(total % 60);
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+
+  function renderIntraday() {
+    cancelIntradayAnim();
+    var wrap = $('intradayWrap');
+    var W = Math.max(280, Math.floor(wrap.clientWidth));
+    var H = W < 480 ? 286 : 340;
+    var svg = intradaySvg;
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    clearNode(svg);
+    intradayIndex = -1;
+    intradayTip.classList.remove('show');
+
+    var pts = D.points;
+    var total = pts[pts.length - 1].m;
+    if (intradayView.end > total) intradayView = { start: 0, end: total };
+    var clockStart = clockMin(pts[0].t);
+    var m = { l: W < 480 ? 32 : 40, r: W < 480 ? 18 : 16, t: 38, b: 30 };
+    var pw = W - m.l - m.r;
+    var ph = H - m.t - m.b;
+    var y = function (v) { return m.t + (1 - clamp(v, 0, 100) / 100) * ph; };
+    var xFull = function (min) { return (min / total) * pw; };
+
+    var defs = svgEl('defs');
+    var clip = svgEl('clipPath', { id: 'intradayClip' });
+    clip.appendChild(svgEl('rect', { x: m.l, y: m.t, width: pw, height: ph }));
+    defs.appendChild(clip);
+    var grad = svgEl('linearGradient', { id: 'areaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+    grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#c9f75a', 'stop-opacity': '.20' }));
+    grad.appendChild(svgEl('stop', { offset: '72%', 'stop-color': '#c9f75a', 'stop-opacity': '.025' }));
+    grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#c9f75a', 'stop-opacity': '0' }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      var yy = y(v);
+      svg.appendChild(svgEl('line', {
+        x1: m.l, y1: yy, x2: m.l + pw, y2: yy,
+        stroke: v === 0 ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.055)', 'stroke-width': 1
+      }));
+      var t = svgEl('text', { x: m.l - 8, y: yy + 3.5, 'text-anchor': 'end', class: 'axis-label' });
+      t.textContent = String(v);
+      svg.appendChild(t);
+    });
+
+    var phaseLabels = svgEl('g');
+    var xAxis = svgEl('g');
+    var markers = svgEl('g');
+
+    var clipGroup = svgEl('g', { 'clip-path': 'url(#intradayClip)' });
+    var dataGroup = svgEl('g', { id: 'intradayData' });
+    clipGroup.appendChild(dataGroup);
+    svg.appendChild(clipGroup);
+
+    D.phases.forEach(function (ph2) {
+      if (ph2.kind !== 'sleep') return;
+      dataGroup.appendChild(svgEl('rect', {
+        x: xFull(ph2.start), y: m.t, width: xFull(ph2.end) - xFull(ph2.start),
+        height: ph, fill: 'rgba(79,216,232,.065)'
+      }));
+    });
+
+    var lineD = pts.map(function (p, i) {
+      return (i ? 'L' : 'M') + xFull(p.m).toFixed(2) + ',' + y(p.b).toFixed(2);
+    }).join(' ');
+    var area = svgEl('path', {
+      d: lineD + ' L' + xFull(total).toFixed(2) + ',' + y(0).toFixed(2) +
+        ' L0,' + y(0).toFixed(2) + ' Z',
+      fill: 'url(#areaGrad)', class: 'area-fill'
+    });
+    dataGroup.appendChild(area);
+    dataGroup.appendChild(svgEl('path', {
+      d: lineD, fill: 'none', stroke: 'rgba(201,247,90,.12)',
+      'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      'vector-effect': 'non-scaling-stroke'
+    }));
+
+    var animate = !intradayAnimated;
+    var phaseColor = { awake: '#c9f75a', sleep: '#4fd8e8' };
+    for (var i = 1; i < pts.length; i++) {
+      var seg = svgEl('path', {
+        d: 'M' + xFull(pts[i - 1].m).toFixed(2) + ',' + y(pts[i - 1].b).toFixed(2) +
+          ' L' + xFull(pts[i].m).toFixed(2) + ',' + y(pts[i].b).toFixed(2),
+        fill: 'none',
+        stroke: phaseColor[pts[i].phase] || phaseColor.awake,
+        'stroke-width': W < 480 ? 2.1 : 2.6,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        'vector-effect': 'non-scaling-stroke',
+        'pathLength': '1'
+      });
+      if (animate) {
+        seg.setAttribute('class', 'curve-seg');
+        seg.style.animationDelay = (i * 0.012) + 's';
+      }
+      dataGroup.appendChild(seg);
+    }
+    intradayAnimated = true;
+
+    svg.appendChild(phaseLabels);
+    svg.appendChild(xAxis);
+    svg.appendChild(markers);
+
+    var halo = svgEl('circle', { r: 7.5, fill: 'rgba(201,247,90,.18)', class: 'pulse-ring' });
+    var dot = svgEl('circle', { r: 3.6, fill: '#c9f75a', stroke: '#0b0f12', 'stroke-width': 1.4 });
+    markers.appendChild(halo);
+    markers.appendChild(dot);
+
+    var cross = svgEl('line', { class: 'crosshair', x1: 0, y1: m.t, x2: 0, y2: m.t + ph });
+    var hoverDot = svgEl('circle', { class: 'hover-dot', r: 5, fill: '#f6fbf7', stroke: '#0b0f12', 'stroke-width': 2 });
+    svg.appendChild(cross);
+    svg.appendChild(hoverDot);
+
+    intradayGeo = {
+      W: W, H: H, m: m, pw: pw, ph: ph, y: y, pts: pts, total: total,
+      clockStart: clockStart, dataGroup: dataGroup, phaseLabels: phaseLabels,
+      xAxis: xAxis, markers: markers, halo: halo, dot: dot,
+      cross: cross, hoverDot: hoverDot
+    };
+    updateIntradayView({ hideTip: true });
+  }
+
+  function updateIntradayView(opts) {
+    if (!intradayGeo) return;
+    var g = intradayGeo;
+    var span = Math.max(1, intradayView.end - intradayView.start);
+    var view = intradayView;
+    var sx = g.total / span;
+    var tx = g.m.l - view.start * (g.pw / span);
+    g.dataGroup.setAttribute('transform', 'translate(' + tx.toFixed(2) + ',0) scale(' + sx.toFixed(6) + ',1)');
+
+    clearNode(g.phaseLabels);
+    D.phases.forEach(function (ph) {
+      var a = Math.max(ph.start, view.start);
+      var b = Math.min(ph.end, view.end);
+      if (b <= a) return;
+      var xa = g.m.l + (a - view.start) / span * g.pw;
+      var xb = g.m.l + (b - view.start) / span * g.pw;
+      var visible = xb - xa;
+      var need = ph.kind === 'sleep' ? 38 : 44;
+      if (visible < need) return;
+      var lbl = svgEl('text', { x: (xa + xb) / 2, y: 17, 'text-anchor': 'middle', class: 'band-label ' + ph.kind });
+      lbl.textContent = ph.label;
+      g.phaseLabels.appendChild(lbl);
+    });
+
+    clearNode(g.xAxis);
+    var step = tickStep(span);
+    var absStart = g.clockStart + view.start;
+    var first = Math.ceil(absStart / step) * step;
+    for (var a = first; a <= g.clockStart + view.end + 0.001; a += step) {
+      var minute = a - g.clockStart;
+      if (minute < view.start - 0.001) continue;
+      var xx = g.m.l + (minute - view.start) / span * g.pw;
+      g.xAxis.appendChild(svgEl('line', {
+        x1: xx, y1: g.m.t + g.ph, x2: xx, y2: g.m.t + g.ph + 4,
+        stroke: 'rgba(255,255,255,.18)'
+      }));
+      var xt = svgEl('text', { x: xx, y: g.H - 9, 'text-anchor': 'middle', class: 'axis-label' });
+      xt.textContent = clockLabelAbs(a);
+      g.xAxis.appendChild(xt);
+    }
+
+    var last = g.pts[g.pts.length - 1];
+    if (last.m >= view.start - 0.001 && last.m <= view.end + 0.001) {
+      var lx = g.m.l + (last.m - view.start) / span * g.pw;
+      var ly = g.y(last.b);
+      g.halo.setAttribute('cx', lx);
+      g.halo.setAttribute('cy', ly);
+      g.dot.setAttribute('cx', lx);
+      g.dot.setAttribute('cy', ly);
+      g.markers.removeAttribute('display');
+    } else {
+      g.markers.setAttribute('display', 'none');
+    }
+
+    if (opts && opts.hideTip) hideIntraday();
+  }
+
+  function cancelIntradayAnim() {
+    if (intradayAnim) {
+      cancelAnimationFrame(intradayAnim);
+      intradayAnim = 0;
+    }
+  }
+
+  function setIntradayView(start, end, opts) {
+    if (!intradayGeo) return;
+    cancelIntradayAnim();
+    var total = intradayGeo.total;
+    var span = clamp(end - start, intradayMinSpan, total);
+    start = clamp(start, 0, total - span);
+    end = start + span;
+    intradayView = { start: start, end: end };
+    updateIntradayView(opts);
+  }
+
+  function animateIntradayTo(start, end, duration) {
+    if (!intradayGeo) return;
+    cancelIntradayAnim();
+    var total = intradayGeo.total;
+    var span = clamp(end - start, intradayMinSpan, total);
+    start = clamp(start, 0, total - span);
+    end = start + span;
+    var fromStart = intradayView.start;
+    var fromEnd = intradayView.end;
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    function frame(now) {
+      var t = clamp((now - t0) / duration, 0, 1);
+      var e = 1 - Math.pow(1 - t, 3);
+      var s = fromStart + (start - fromStart) * e;
+      var en = fromEnd + (end - fromEnd) * e;
+      intradayView = { start: s, end: en };
+      updateIntradayView({ hideTip: true });
+      if (t < 1) {
+        intradayAnim = requestAnimationFrame(frame);
+      } else {
+        intradayAnim = 0;
+        intradayView = { start: start, end: end };
+        updateIntradayView({ hideTip: true });
+      }
+    }
+    intradayAnim = requestAnimationFrame(frame);
+  }
+
+  function nearestIntradayIndex(px) {
+    if (!intradayGeo) return -1;
+    var g = intradayGeo;
+    var view = intradayView;
+    var span = view.end - view.start;
+    var minute = view.start + (px - g.m.l) / g.pw * span;
+    var best = -1, bestD = Infinity;
+    for (var i = 0; i < g.pts.length; i++) {
+      var p = g.pts[i];
+      if (p.m < view.start - 0.001 || p.m > view.end + 0.001) continue;
+      var d = Math.abs(p.m - minute);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  function intradayPhaseLabel(phase) {
+    return phase === 'sleep' ? '睡眠充电' : '清醒放电';
+  }
+
+  function showIntraday(index) {
+    if (!intradayGeo || index < 0) return;
+    var g = intradayGeo;
+    var view = intradayView;
+    var span = view.end - view.start;
+    var pts = g.pts;
+    index = clamp(index, 0, pts.length - 1);
+    var p = pts[index];
+    if (p.m < view.start - 0.001 || p.m > view.end + 0.001) return;
+    intradayIndex = index;
+    var px = g.m.l + (p.m - view.start) / span * g.pw;
+    var py = g.y(p.b);
+    g.cross.setAttribute('x1', px);
+    g.cross.setAttribute('x2', px);
+    g.cross.setAttribute('opacity', '1');
+    g.hoverDot.setAttribute('cx', px);
+    g.hoverDot.setAttribute('cy', py);
+    g.hoverDot.setAttribute('opacity', '1');
+
+    intradayTip.innerHTML =
+      '<div class="tip-time">' + esc(p.t) + '</div>' +
+      '<div class="tip-value">' + esc(f1(p.b)) + '<small>/ 100</small></div>' +
+      '<div class="tip-phase ' + esc(p.phase) + '">' + esc(intradayPhaseLabel(p.phase)) + '</div>';
+    intradayTip.classList.add('show');
+
+    var tipW = intradayTip.offsetWidth;
+    var tipH = intradayTip.offsetHeight;
+    var left = px + 12;
+    if (left + tipW > g.W - 4) left = px - tipW - 12;
+    if (left < 4) left = 4;
+    var top = py - tipH - 10;
+    if (top < 4) top = py + 14;
+    if (top + tipH > g.H - 2) top = Math.max(4, g.H - tipH - 2);
+    intradayTip.style.transform = 'translate(' + left.toFixed(1) + 'px,' + top.toFixed(1) + 'px)';
+  }
+
+  function showIntradayAtPx(px) {
+    var idx = nearestIntradayIndex(px);
+    if (idx >= 0) showIntraday(idx);
+  }
+
+  function hideIntraday() {
+    if (!intradayGeo) return;
+    intradayIndex = -1;
+    intradayGeo.cross.setAttribute('opacity', '0');
+    intradayGeo.hoverDot.setAttribute('opacity', '0');
+    intradayTip.classList.remove('show');
+  }
+
+  function zoomIntradayAt(px, factor, animate) {
+    if (!intradayGeo) return;
+    var g = intradayGeo;
+    var span = intradayView.end - intradayView.start;
+    var newSpan = clamp(span * factor, intradayMinSpan, g.total);
+    var frac = clamp((px - g.m.l) / g.pw, 0, 1);
+    var pivot = intradayView.start + frac * span;
+    var targetStart = pivot - frac * newSpan;
+    if (animate) {
+      animateIntradayTo(targetStart, targetStart + newSpan, 170);
+    } else {
+      setIntradayView(targetStart, targetStart + newSpan, { hideTip: true });
+    }
+  }
+
+  function ensureIntradayPointVisible(index) {
+    if (!intradayGeo) return;
+    var p = intradayGeo.pts[index];
+    if (!p) return;
+    var span = intradayView.end - intradayView.start;
+    if (p.m < intradayView.start) {
+      setIntradayView(p.m, p.m + span, { hideTip: true });
+    } else if (p.m > intradayView.end) {
+      setIntradayView(p.m - span, p.m, { hideTip: true });
+    }
+  }
+
+  function bindIntradayEvents() {
+    if (intradayBound) return;
+    intradayBound = true;
+    var svg = intradaySvg;
+    var mouseDrag = null;
+
+    svg.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'touch') return;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      svg.classList.remove('kb-focus');
+      var rect = svg.getBoundingClientRect();
+      mouseDrag = { startX: ev.clientX - rect.left, viewStart: intradayView.start, moved: false };
+    });
+
+    svg.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType === 'touch' || !intradayGeo) return;
+      var rect = svg.getBoundingClientRect();
+      var px = ev.clientX - rect.left;
+      if (mouseDrag) {
+        var dx = px - mouseDrag.startX;
+        var span = intradayView.end - intradayView.start;
+        if (Math.abs(dx) > 4 && span < intradayGeo.total - 1) {
+          mouseDrag.moved = true;
+          setIntradayView(mouseDrag.viewStart - dx / intradayGeo.pw * span,
+            mouseDrag.viewStart - dx / intradayGeo.pw * span + span, { hideTip: true });
+          return;
+        }
+      }
+      if (!mouseDrag || !mouseDrag.moved) showIntradayAtPx(px);
+    });
+
+    window.addEventListener('pointerup', function (ev) {
+      if (ev.pointerType === 'touch' || !mouseDrag) return;
+      var rect = svg.getBoundingClientRect();
+      var px = ev.clientX - rect.left;
+      if (!mouseDrag.moved && px >= 0 && px <= rect.width) showIntradayAtPx(px);
+      mouseDrag = null;
+    });
+
+    svg.addEventListener('pointerleave', function (ev) {
+      if (ev.pointerType === 'mouse' && !mouseDrag) hideIntraday();
+    });
+
+    svg.addEventListener('wheel', function (ev) {
+      if (!ev.ctrlKey && !ev.metaKey) return;
+      ev.preventDefault();
+      var rect = svg.getBoundingClientRect();
+      zoomIntradayAt(ev.clientX - rect.left, ev.deltaY > 0 ? 1.2 : 0.83, true);
+    }, { passive: false });
+
+    svg.addEventListener('dblclick', function () {
+      if (!intradayGeo) return;
+      animateIntradayTo(0, intradayGeo.total, 220);
+    });
+
+    svg.addEventListener('keydown', function (ev) {
+      if (!intradayGeo) return;
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        svg.classList.add('kb-focus');
+        var idx = intradayIndex < 0 ? intradayGeo.pts.length - 1 : intradayIndex;
+        idx = clamp(idx + (ev.key === 'ArrowLeft' ? -1 : 1), 0, intradayGeo.pts.length - 1);
+        ensureIntradayPointVisible(idx);
+        showIntraday(idx);
+      } else if (ev.key === '+' || ev.key === '=' || ev.key === '-' || ev.key === '_') {
+        ev.preventDefault();
+        svg.classList.add('kb-focus');
+        zoomIntradayAt(intradayGeo.m.l + intradayGeo.pw / 2, ev.key === '+' || ev.key === '=' ? 0.8 : 1.25, true);
+      } else if (ev.key === '0') {
+        ev.preventDefault();
+        svg.classList.add('kb-focus');
+        animateIntradayTo(0, intradayGeo.total, 220);
+      } else if (ev.key === 'Escape') {
+        svg.classList.remove('kb-focus');
+        hideIntraday();
+      }
+    });
+
+    /* touch: one-finger tap / pan when zoomed; two-finger pinch zoom */
+    var touchState = null;
+    function touchPoint(t) {
+      var rect = svg.getBoundingClientRect();
+      return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+    }
+    svg.addEventListener('touchstart', function (ev) {
+      if (!intradayGeo) return;
+      if (ev.touches.length === 2) {
+        ev.preventDefault();
+        var a = touchPoint(ev.touches[0]);
+        var b = touchPoint(ev.touches[1]);
+        var dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        var center = (a.x + b.x) / 2;
+        var span = intradayView.end - intradayView.start;
+        touchState = {
+          mode: 'pinch',
+          startDist: dist,
+          startSpan: span,
+          pivotMin: intradayView.start + (center - intradayGeo.m.l) / intradayGeo.pw * span
+        };
+        hideIntraday();
+      } else if (ev.touches.length === 1) {
+        var p = touchPoint(ev.touches[0]);
+        touchState = {
+          mode: 'tap', startX: p.x, startY: p.y,
+          startView: intradayView.start, moved: false, time: Date.now()
+        };
+        showIntradayAtPx(p.x);
+      }
+    }, { passive: false });
+
+    svg.addEventListener('touchmove', function (ev) {
+      if (!touchState || !intradayGeo) return;
+      if (touchState.mode === 'pinch' && ev.touches.length >= 2) {
+        ev.preventDefault();
+        var a = touchPoint(ev.touches[0]);
+        var b = touchPoint(ev.touches[1]);
+        var dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        var center = (a.x + b.x) / 2;
+        var newSpan = clamp(touchState.startSpan * touchState.startDist / dist,
+          intradayMinSpan, intradayGeo.total);
+        var newStart = touchState.pivotMin - (center - intradayGeo.m.l) / intradayGeo.pw * newSpan;
+        setIntradayView(newStart, newStart + newSpan, { hideTip: true });
+      } else if (touchState.mode === 'tap' && ev.touches.length === 1) {
+        var p = touchPoint(ev.touches[0]);
+        var dx = p.x - touchState.startX;
+        var dy = p.y - touchState.startY;
+        var span = intradayView.end - intradayView.start;
+        if (span < intradayGeo.total - 1 && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+          ev.preventDefault();
+          touchState.moved = true;
+          setIntradayView(touchState.startView - dx / intradayGeo.pw * span,
+            touchState.startView - dx / intradayGeo.pw * span + span, { hideTip: true });
+        } else if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx)) {
+          hideIntraday();
+        }
+      }
+    }, { passive: false });
+
+    svg.addEventListener('touchend', function (ev) {
+      if (!touchState) return;
+      if (touchState.mode === 'pinch') {
+        if (ev.touches.length < 2) touchState = null;
+        return;
+      }
+      if (touchState.mode === 'tap' && !touchState.moved) {
+        var now = Date.now();
+        var isDouble = now - lastTap.time < 320 &&
+          Math.abs(touchState.startX - lastTap.x) < 24 &&
+          Math.abs(touchState.startY - lastTap.y) < 24;
+        if (isDouble) {
+          animateIntradayTo(0, intradayGeo.total, 220);
+          lastTap = { time: 0, x: 0, y: 0 };
+        } else {
+          lastTap = { time: now, x: touchState.startX, y: touchState.startY };
+          showIntradayAtPx(touchState.startX);
+        }
+      }
+      touchState = null;
+    }, { passive: false });
+
+    svg.addEventListener('touchcancel', function () {
+      touchState = null;
+      hideIntraday();
+    }, { passive: false });
+  }
+
+  /* ---------------- trend chart ---------------- */
+  var trendGeo = null;
+  var trendIndex = -1;
+  var trendSvg = $('trendChart');
+  var trendTip = $('trendTip');
+
+  function renderTrend() {
+    if (!trend || trend.length <= 1) return;
+    var wrap = $('trendWrap');
+    var W = Math.max(280, Math.floor(wrap.clientWidth));
+    var H = W < 480 ? 232 : 280;
+    var svg = trendSvg;
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    clearNode(svg);
+    trendIndex = -1;
+    trendTip.classList.remove('show');
+
+    var n = trend.length;
+    var allVals = [];
+    trend.forEach(function (r) {
+      ['wake', 'low', 'end'].forEach(function (k) {
+        if (r[k] !== null && r[k] !== undefined) allVals.push(Number(r[k]));
+      });
+    });
+    var lo = Math.min.apply(null, allVals);
+    var hi = Math.max.apply(null, allVals);
+    var yMin = Math.max(0, Math.floor((lo - 6) / 10) * 10);
+    var yMax = Math.min(100, Math.ceil((hi + 3) / 10) * 10);
+    if (yMax - yMin < 20) yMax = Math.min(100, yMin + 20);
+    if (yMax === yMin) yMax = yMin + 10;
+    var m = { l: W < 480 ? 32 : 40, r: W < 480 ? 18 : 16, t: 18, b: 28 };
+    var pw = W - m.l - m.r;
+    var ph = H - m.t - m.b;
+    var x = function (i) { return m.l + (n === 1 ? pw / 2 : (i / (n - 1)) * pw); };
+    var y = function (v) { return m.t + (1 - (Number(v) - yMin) / (yMax - yMin)) * ph; };
+
+    if (n > 1) {
+      var cell = pw / (n - 1);
+      svg.appendChild(svgEl('rect', {
+        x: x(n - 1) - cell / 2, y: m.t, width: cell / 2 + m.r,
+        height: ph, fill: 'rgba(201,247,90,.035)'
+      }));
+    }
+
+    var step = 20;
+    var tickStart = Math.ceil(yMin / step) * step;
+    for (var tv = tickStart; tv <= yMax; tv += step) {
+      var yy = y(tv);
+      svg.appendChild(svgEl('line', {
+        x1: m.l, y1: yy, x2: m.l + pw, y2: yy,
+        stroke: tv === yMin ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.055)',
+        'stroke-width': 1
+      }));
+      var yt = svgEl('text', { x: m.l - 8, y: yy + 3.5, 'text-anchor': 'end', class: 'axis-label' });
+      yt.textContent = String(tv);
+      svg.appendChild(yt);
+    }
+    if (tickStart > yMin) {
+      var yy0 = y(yMin);
+      svg.appendChild(svgEl('line', {
+        x1: m.l, y1: yy0, x2: m.l + pw, y2: yy0,
+        stroke: 'rgba(255,255,255,.14)', 'stroke-width': 1
+      }));
+    }
+
+    trend.forEach(function (r, i) {
+      var lab = svgEl('text', {
+        x: x(i), y: H - 8, 'text-anchor': 'middle',
+        class: 'axis-label' + (i === n - 1 ? ' today-label' : '')
+      });
+      lab.textContent = r.day.slice(5).replace('-', '/');
+      svg.appendChild(lab);
+    });
+
+    var series = [
+      { key: 'wake', color: '#c9f75a' },
+      { key: 'low', color: '#ffb84d' },
+      { key: 'end', color: '#4fd8e8' }
+    ];
+    series.forEach(function (s) {
+      var d = '';
+      var started = false;
+      trend.forEach(function (r, i) {
+        var v = r[s.key];
+        if (v === null || v === undefined) { started = false; return; }
+        d += (started ? 'L' : 'M') + x(i).toFixed(2) + ',' + y(v).toFixed(2) + ' ';
+        started = true;
+      });
+      if (d) {
+        svg.appendChild(svgEl('path', {
+          d: d.trim(), fill: 'none', stroke: s.color, 'stroke-width': 2,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '.9'
+        }));
+      }
+      trend.forEach(function (r, i) {
+        var v = r[s.key];
+        if (v === null || v === undefined) return;
+        svg.appendChild(svgEl('circle', {
+          cx: x(i), cy: y(v), r: W < 480 ? 2.7 : 3.2,
+          fill: '#0b0f12', stroke: s.color, 'stroke-width': 1.8
+        }));
+      });
+    });
+
+    var cross = svgEl('line', { class: 'crosshair', x1: 0, y1: m.t, x2: 0, y2: m.t + ph });
+    svg.appendChild(cross);
+    trendGeo = { W: W, H: H, m: m, pw: pw, ph: ph, x: x, y: y, cross: cross, n: n };
+  }
+
+  function showTrend(i) {
+    if (!trendGeo) return;
+    var g = trendGeo;
+    i = clamp(i, 0, g.n - 1);
+    trendIndex = i;
+    var r = trend[i];
+    var px = g.x(i);
+    g.cross.setAttribute('x1', px);
+    g.cross.setAttribute('x2', px);
+    g.cross.setAttribute('opacity', '1');
+    var rows = [
+      ['醒来', f1(r.wake)],
+      ['日内最低', f1(r.low)],
+      ['日终', f1(r.end)],
+      ['今日充 / 耗', f1(r.charge) + ' / ' + f1(r.discharge)],
+      ['睡眠', f2(r.sleep_h) + ' h'],
+      ['HRV 偏离', (r.hrv_delta_pct === null || r.hrv_delta_pct === undefined) ? '—' : signed1(r.hrv_delta_pct) + '%'],
+      ['压力均值', f1(r.stress_avg)]
+    ];
+    var html = '<div class="tip-date">' + esc(r.day) + '</div>';
+    rows.forEach(function (row, idx) {
+      if (idx === 3) html += '<div class="tip-sep"></div>';
+      html += '<div class="tip-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
+    });
+    trendTip.innerHTML = html;
+    trendTip.classList.add('show');
+    var tipW = trendTip.offsetWidth;
+    var tipH = trendTip.offsetHeight;
+    var left = px + 14;
+    if (left + tipW > g.W - 4) left = px - tipW - 14;
+    if (left < 4) left = 4;
+    var top = 8;
+    if (top + tipH > g.H - 4) top = Math.max(4, g.H - tipH - 4);
+    trendTip.style.transform = 'translate(' + left.toFixed(1) + 'px,' + top.toFixed(1) + 'px)';
+  }
+
+  function hideTrend() {
+    if (!trendGeo) return;
+    trendIndex = -1;
+    trendGeo.cross.setAttribute('opacity', '0');
+    trendTip.classList.remove('show');
+  }
+
+  bindChart(trendSvg, function (px, py, ev) {
+    if (!trendGeo) return;
+    if (ev && ev.key) {
+      var idx = trendIndex < 0 ? trendGeo.n - 1 : trendIndex + ev.dir;
+      showTrend(idx);
+      return;
+    }
+    var t = clamp((px - trendGeo.m.l) / trendGeo.pw, 0, 1);
+    showTrend(Math.round(t * (trendGeo.n - 1)));
+  }, hideTrend);
+
+  /* ---------------- render + resize ---------------- */
+  var raf = 0;
+  function renderCharts() {
+    renderIntraday();
+    renderTrend();
+  }
+  function scheduleRender() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () { raf = 0; renderCharts(); });
+  }
+  bindIntradayEvents();
+  renderCharts();
+  window.addEventListener('resize', scheduleRender);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(scheduleRender);
+    ro.observe($('intradayWrap'));
+    ro.observe($('trendWrap'));
+  }
+  window.addEventListener('load', scheduleRender);
+})();
+</script>
+</body>
+</html>
