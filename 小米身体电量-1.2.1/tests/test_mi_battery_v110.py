@@ -92,7 +92,13 @@ def test_no_utcfromtimestamp_and_no_deprecation_warning():
     with open(os.path.join(SRC, "mi_ingest.py"), encoding="utf-8") as f:
         src = f.read()
     assert ".utcfromtimestamp(" not in src
-    assert "fromtimestamp(float(epoch_sec), tz=dt.timezone.utc)" in src
+    assert "fromtimestamp(" not in src          # 1.2.1 起改 epoch 基准加法
+    # 与 timezone-aware 参考写法逐秒等价（含亚秒与跨时区负偏移）
+    import datetime as _dtmod
+    for sec, tz in ((1798560600, 480), (1798560600.5, -330), (0, 480), (1e9, 0)):
+        ref = _dtmod.datetime.fromtimestamp(float(sec), tz=_dtmod.timezone.utc).replace(tzinfo=None) \
+            + _dtmod.timedelta(minutes=float(tz))
+        assert mi_ingest._local_dt(sec, tz) == ref, (sec, tz)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         ts = mi_ingest._local_dt(1798560600, 480)

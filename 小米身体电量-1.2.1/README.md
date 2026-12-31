@@ -1,12 +1,13 @@
-# PacePulse · 小米身体电量 1.1.0
+# PacePulse · 小米身体电量 1.2.1
 
 > 只戴小米手环、不记录训练的生活向「身体电量」算法。0–100，**越高越有电**。
 > 独立实现（不依赖 V4.6 内核），纯 Python 标准库，**与步数无关**。
 
-- 算法 `1.1.0`，入口 `mi_ingest.build_mi_raw(data) → mi_battery.compute(raw)`（入参/出参字段与 1.0.0 兼容）
-- 包内测试 `python3 -m pytest tests -q` → **53 passed**（19 算法 + 15 旧测试迁移 + 10 适配层 + 9 增量的未分期/锚定/压力兜底/就寝中位数）
-- 1.1.0 是用真实全量导出回测后做的保守校准：修掉「整夜未分期被当清醒（充电 0 点）」、锚定上限 12→18、增益 0.35→0.40、只有日均压力时补 p35 兜底；详见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) 与 [`docs/回测报告-小米身体电量1.1.md`](docs/回测报告-小米身体电量1.1.md)
-- 输入白名单、系数与理由、运动时段剔除、方向一致性阈值：见 [`docs/小米身体电量v1.1.md`](docs/小米身体电量v1.1.md)
+- 算法 `1.2.1`，入口 `mi_ingest.build_mi_raw(data) → mi_battery.compute(raw)`（入参/出参字段与 1.0.0 兼容）
+- 包内测试 `python3 -m pytest tests -q` → **64 passed**（19 算法 + 15 旧测试迁移 + 10 适配层 + 9 增量的未分期/锚定/压力兜底/就寝中位数 + 7 项 1.2 性能/稳定性/时区 + 4 项 1.2.1 重构回归/边界）
+- 1.1.0 是用真实全量导出回测后做的保守校准：修掉「整夜未分期被当清醒（充电 0 点）」、锚定上限 12→18、增益 0.35→0.40、只有日均压力时补 p35 兜底；详见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) 与 [`docs/回测报告-小米身体电量1.1.md`](docs/回测报告-小米身体电量1.1.md) · 1.2 性能/稳定性优化见 [`docs/优化报告-1.2.md`](docs/优化报告-1.2.md)
+- 1.2.0/1.2.1 性能/稳定性：序列二分插值 + 第二层微优化（compute 54→**8.6 ms**、ingest 166→**64 ms**、真实端到端 220→**73 ms**；28 晚全序列压力工况 72.4→**7.3 ms**）、脏数据自动修复并写 `warnings`、带时区 `now` 正确换算、新增 `summary` 一行摘要与 CLI `--version`/中文报错
+- 输入白名单、系数与理由、运动时段剔除、方向一致性阈值：见 [`docs/小米身体电量v1.2.md`](docs/小米身体电量v1.2.md)
 
 ## 快速开始
 
@@ -19,6 +20,9 @@ python3 run.py --input examples/sample_raw.json --summary
 
 # 3) 验证与步数无关（30000 步 vs 0 步，整棵输出一致）
 python3 examples/demo_mi_battery.py --steps-demo
+
+# 4) 基准（合成 28 晚 + 序列，输出中位耗时）
+python3 examples/bench.py -n 30
 ```
 
 Python 调用：
@@ -59,12 +63,12 @@ print(r["battery"], r["level"]["label"], r["forecast"]["tomorrow_wake"])
 AGENTS.md              给 Personal Agent 的第一页（适用/流程/硬规则）
 agent/                 SYSTEM_PROMPT / USAGE / REPORTING / EXAMPLES / DATA / tool_schema.json
 src/mi_battery.py      算法本体（纯标准库，单文件）
-src/mi_ingest.py       小米数据适配 v2.1（只产出白名单字段；未分期、timezone-aware）
+src/mi_ingest.py       小米数据适配 v2.2.1（只产出白名单字段；未分期、timezone-aware）
 run.py                 CLI（--summary / --pretty）
 examples/              合成数据演示 + sample_raw.json
 backtest/              真实导出回测脚手架（适配器 + 逐日重放 + 锚定扫描；不含数据）
 docs/                  算法说明、CHANGELOG、回测报告、四算法选型
-tests/                 53 项回归（含步数无关与方向一致性）
+tests/                 64 项回归（含步数无关、方向一致性、脏数据/并发/时区、重构回归/边界）
 ```
 
 ## 边界

@@ -51,11 +51,11 @@ r = mi_battery.compute(raw)
 | `hr_series{day}` | `[[iso_ts, bpm], ...]`（15 分钟桶中位数；心率采样更稀时只有有值的桶） |
 | `stress_series{day}` | `[[iso_ts, stress, ...], ...]` |
 | `stress_daily{day}` | `{avg}` |
-| `derived` | `hrv_baseline / rhr_median / hr_max / mi_ingest_version=2.1.0` |
+| `derived` | `hrv_baseline / rhr_median / hr_max / tz_offset_min / mi_ingest_version=2.2.1` |
 
 ### `build_mi_raw` 会自动做
 
-时间戳归一（timezone-aware，无 DeprecationWarning）；睡眠起止/时长互推；重复睡眠按「设备 > 手机、更长、分期更全」合并；午睡 10–240 分钟计入 `naps_min`；`unknown` 分期按浅睡并记 `unknown_stage_min`；HRV 基线（≥4 晚 ±15%，2–3 晚 ±25% 标 `history_short`）；`hr_max = 全天峰值 + 2`（夹 150–220）；压力两路合并去重。
+时间戳归一（timezone-aware，无 DeprecationWarning）；睡眠起止/时长互推；重复睡眠按「设备 > 手机、更长、分期更全」合并；午睡 10–240 分钟计入 `naps_min`；`unknown` 分期按浅睡并记 `unknown_stage_min`；`tz_offset_min` 写入本地时区偏移（分钟）；HRV 基线（≥4 晚 ±15%，2–3 晚 ±25% 标 `history_short`）；`hr_max = 全天峰值 + 2`（夹 150–220）；压力两路合并去重。
 
 ## 2. 最小 raw（手工/降级）
 

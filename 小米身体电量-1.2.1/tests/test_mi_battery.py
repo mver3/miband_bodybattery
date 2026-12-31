@@ -45,7 +45,7 @@ def test_battery_semantics_and_direction_consistency():
     r = mi_battery.compute(raw28())
     assert 0 <= r["battery"] <= 100
     assert r["battery"] == r["bNow"]
-    assert r["algoId"] == "xiaomi-body-battery" and r["version"] == "1.1.0"
+    assert r["algoId"] == "xiaomi-body-battery" and r["version"] == "1.2.1"
     # 方向一致性：电量 ≈ 100 − 等价压力分（阈值 1.0 点，见文档）
     dc = r["direction_check"]
     assert dc["tolerance"] == 1.0
@@ -85,7 +85,7 @@ def test_training_fields_ignored():
 
 def test_non_xiaomi_source_is_noted_and_normalised():
     raw = raw28()
-    raw["source"] = "other"
+    raw["source"] = "coros"
     r = mi_battery.compute(raw)
     assert r["source"] == "xiaomi"
     assert any("不读取步数" in n for n in r["notes"])
@@ -283,7 +283,7 @@ def test_algorithm_is_stdlib_only_and_free_of_removed_terms():
             mods.update(a.name.split(".")[0] for a in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             mods.add(node.module.split(".")[0])
-    assert mods <= {"__future__", "datetime", "json", "math"}
+    assert mods <= {"__future__", "datetime", "json", "math", "bisect"}
     src = open(path, encoding="utf-8").read()
     assert not re.search(r"\b(ATL|CTL|ACWR|TRIMP|ff|fs|fw)\b", src)
     assert "三池" not in src and "快性疲劳" not in src and "慢性疲劳" not in src

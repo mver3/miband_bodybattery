@@ -4,8 +4,8 @@
 
 只做格式转换，不做任何清洗判断；口径与 mi_ingest v2.0 的 entries 一致：
   sleep                每条 = 一觉（含分期片段 -> items，分期分钟数原样带过）
-  heart_rate           分钟级心率采样（覆盖范围视导出而定）
-  resting_heart_rate   每日静息心率（覆盖范围视导出而定）
+  heart_rate           分钟级心率采样（导出里只有 6 天连续数据）
+  resting_heart_rate   每日静息心率（导出里只有 7 天）
   stress               只有「日」口径，以当日 12:00 一个点代表当日均值
   （不转换 steps / sports / spo2 / weight —— 白名单之外，算法不读）
 

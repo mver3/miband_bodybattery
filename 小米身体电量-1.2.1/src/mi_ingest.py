@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小米运动健康（Mi Fitness）数据 → 生活电量算法的输入 raw（v2.1，白名单版）。
+"""小米运动健康（Mi Fitness）数据 → 生活电量算法的输入 raw（v2.2.1，白名单版）。
 
+v2.2.1：第二层性能微优化（输出不变）——`_num` 快路径、`_local_dt` 改
+epoch 基准加法、共享 JSONDecoder。
+
+v2.2：性能与稳定性——睡眠夜间最低心率改用二分查找（全量导出 238 晚 × 7 千采样
+      从 O(晚×点) 降为 O(晚·log点)）；修复非法 now / 非 dict 输入 / 空 entries
+      时的异常，统一抛出带说明的 ValueError 或安全降级。
 v2.1：整夜未分期（state="unknown"）按浅睡计并记 unknown_stage_min，不再被
-      「空档填清醒」逻辑吃掉；时间戳换算改用 timezone-aware，消除
-      utcfromtimestamp 的 DeprecationWarning。
+      「空档填清醒」逻辑吃掉；时间戳换算弃用已废弃的 UTC 构造 API，消除
+      DeprecationWarning。
 
 只产出「小米身体电量」需要的字段：任何训练/负荷/运动记录与步数不再解析、
 也不输出。
@@ -23,12 +29,13 @@ tzOffsetMinutes（分钟），这里统一用 timezone-aware 的 UTC 时间 + �
 """
 from __future__ import annotations
 
+import bisect
 import datetime as dt
 import json
 import math
 import time
 
-MI_INGEST_VERSION = "2.1.0"
+MI_INGEST_VERSION = "2.2.1"
 
 STAGE_MAP = {2: "light", 3: "deep", 4: "rem", 5: "awake",
              "light": "light", "deep": "deep", "rem": "rem", "awake": "awake",
@@ -42,15 +49,20 @@ STAGE_LABEL = {2: "浅睡", 3: "深睡", 4: "REM", 5: "清醒"}
 
 
 def _num(v):
+    t = type(v)
+    if t is float:                      # 快路径：绝大多数调用走这里
+        return v if (v == v and -1e308 < v < 1e308) else None
+    if t is int:
+        return float(v)
+    if v is None or isinstance(v, bool) or v == "":
+        return None
     try:
-        if v is None or v == "":
-            return None
         f = float(v)
-        if math.isnan(f) or math.isinf(f):
-            return None
-        return f
     except (TypeError, ValueError):
         return None
+    if math.isnan(f) or math.isinf(f):
+        return None
+    return f
 
 
 def _norm_ts(v):
@@ -101,10 +113,13 @@ def _stage_code(code):
     return -1
 
 
+_EPOCH = dt.datetime(1970, 1, 1)
+
+
 def _local_dt(epoch_sec, tz_min):
-    # timezone-aware 写法：utcfromtimestamp 自 3.12 起废弃（会打 DeprecationWarning）
-    utc = dt.datetime.fromtimestamp(float(epoch_sec), tz=dt.timezone.utc)
-    return utc.replace(tzinfo=None) + dt.timedelta(minutes=float(tz_min))
+    # 与 timezone-aware 写法数值等价（utcfromtimestamp 自 3.12 起废弃，故不用）：
+    #   utc 时刻 + 时区偏移 == _EPOCH + timedelta(seconds=sec + tz*60)，少两次构造。
+    return _EPOCH + dt.timedelta(seconds=float(epoch_sec) + float(tz_min) * 60.0)
 
 
 def _local_epoch(local_naive_dt, tz_min):
@@ -116,6 +131,9 @@ def _is_phone(entry):
     return "phone" in sid or "android" in sid or "ios" in sid
 
 
+_JSON_DECODE = json.JSONDecoder().decode
+
+
 def _decode_entries(items, key_name=None):
     out = []
     for e in items or []:
@@ -124,7 +142,7 @@ def _decode_entries(items, key_name=None):
         val = e.get("value")
         if isinstance(val, str):
             try:
-                val = json.loads(val)
+                val = _JSON_DECODE(val)
             except ValueError:
                 continue
         if not isinstance(val, dict):
@@ -317,12 +335,27 @@ def build_mi_raw(data, profile_override=None):
            tzOffsetMinutes, now}
     注：entries 里的 steps 与 sports 不会被读取；profile_override 仅为接口兼容保留。
     """
-    entries = data.get("entries") or {}
+    if not isinstance(data, dict):
+        raise ValueError("输入必须是 dict（小米云端导出的 entries 数据）。")
+    entries = data.get("entries")
+    if not isinstance(entries, dict):
+        entries = {}
     tz_min = _num(data.get("tzOffsetMinutes"))
-    if tz_min is None:
+    if tz_min is None or abs(tz_min) > 18 * 60:
         tz_min = 480.0
     now_iso = data.get("now")
-    now = dt.datetime.fromisoformat(now_iso) if now_iso else _local_dt(time.time(), tz_min)
+    now = None
+    if isinstance(now_iso, str) and now_iso.strip():
+        try:
+            text = now_iso.strip()
+            if text.endswith("Z"):
+                text = text[:-1] + "+00:00"
+            d = dt.datetime.fromisoformat(text)
+            now = d.replace(tzinfo=None) if d.tzinfo is not None else d
+        except ValueError:
+            now = None
+    if now is None:
+        now = _local_dt(time.time(), tz_min)
 
     # ---- 1. 心率采样（仅用于夜间最低心率、全天心率、15 分钟序列） ----
     hr_samples = []
@@ -332,6 +365,7 @@ def build_mi_raw(data, profile_override=None):
         if ts and bpm is not None and 30 <= bpm <= 220:
             hr_samples.append((float(ts), float(bpm)))
     hr_samples.sort(key=lambda x: x[0])
+    hr_ts = [x[0] for x in hr_samples]
 
     # ---- 2. 睡眠（含分期与午睡） ----
     sessions = _parse_sleep_rows(entries, tz_min)
@@ -348,7 +382,12 @@ def build_mi_raw(data, profile_override=None):
             continue
         naps = [s for s in lst if s is not main and 10 <= s["dur"] <= 240]
         naps_min = sum(s["dur"] for s in naps)
-        w_hrs = [bpm for ts, bpm in hr_samples if main["start"] <= ts <= main["end"]]
+        if hr_samples:
+            i0 = bisect.bisect_left(hr_ts, main["start"])
+            i1 = bisect.bisect_right(hr_ts, main["end"])
+            w_hrs = [bpm for _, bpm in hr_samples[i0:i1]]
+        else:
+            w_hrs = []
         s_min_hr = int(round(min(w_hrs))) if len(w_hrs) >= 4 else None
         if s_min_hr is None and main.get("min_hr") is not None:
             s_min_hr = int(round(main["min_hr"]))
@@ -477,6 +516,7 @@ def build_mi_raw(data, profile_override=None):
         hrv_baseline=_med(hrv_bases) if hrv_bases else None,
         rhr_median=_med(rhr_vals) if rhr_vals else None,
         hr_max=hr_max,
+        tz_offset_min=round(float(tz_min), 1),
         source="xiaomi",
         mi_ingest_version=MI_INGEST_VERSION,
         daily_observations=True,

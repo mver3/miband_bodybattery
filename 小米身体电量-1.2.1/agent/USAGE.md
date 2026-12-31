@@ -1,4 +1,4 @@
-# 使用说明（小米身体电量 1.1.0）
+# 使用说明（小米身体电量 1.2.1）
 
 ## 命令行
 
@@ -38,11 +38,12 @@ s = mi_battery.run_json(raw)               # 返回 JSON 字符串
 - 睡眠里整夜「未分期」（只有时长，`state="unknown"`）按**浅睡**计，记 `unknown_stage_min`，
   `stage_source="unknown_as_light"`；不会再被当清醒导致整夜 0 充电。
 
-## 输出要点（完整表见 `docs/小米身体电量v1.1.md`）
+## 输出要点（完整表见 `docs/小米身体电量v1.2.md`）
 
 | 字段 | 说明 |
 |---|---|
 | `battery` / `bNow` | 0–100，越高越有电 |
+| `summary` | 一行摘要（`--summary` 首行）：电量/今晨/今晚最低/明早 |
 | `bWakeToday` / `bEndToday` | 今晨锚定后 / 今日末电量 |
 | `stress_equiv` | 100 − battery（等价压力分） |
 | `level.key` | `full` ≥80 / `good` ≥60 / `low` ≥40 / `depleted` <40 |
@@ -61,6 +62,6 @@ s = mi_battery.run_json(raw)               # 返回 JSON 字符串
 ## 测试
 
 ```bash
-python3 -m pytest tests -q       # 53 passed
+python3 -m pytest tests -q       # 64 passed
 python3 examples/demo_mi_battery.py --steps-demo   # 步数无关演示
 ```

@@ -2,14 +2,14 @@
   "id": "xiaomi-body-battery",
   "name": "身体电量（小米单源 · 生活）",
   "nameEn": "Body Battery (Xiaomi-only, Life)",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "suite": "PacePulse 身体电量合集 2.3.0",
   "source": "xiaomi",
   "sourceLabel": "小米单源",
   "scenario": "纯生活：全天只戴小米手环，不记录训练；与步数无关",
   "audience": "全天只使用小米手环的用户",
   "kernel": {
-    "model": "life-battery 1.1",
+    "model": "life-battery 1.2",
     "standalone": true,
     "training": false,
     "steps": false,
@@ -22,7 +22,7 @@
     "cli": "python3 run.py --input raw.json --pretty",
     "python": "mi_battery.compute(raw)",
     "json": "mi_battery.run_json(raw_json)",
-    "ingest": "mi_ingest.build_mi_raw(data)  (v2.1, whitelist)",
+    "ingest": "mi_ingest.build_mi_raw(data)  (v2.2.1, whitelist)",
     "module": "src/mi_battery.py"
   },
   "inputs": {
@@ -64,12 +64,13 @@
   },
   "tests": {
     "command": "python3 -m pytest tests -q",
-    "count": 53,
+    "count": 64,
     "files": {
       "tests/test_mi_battery.py": 19,
       "tests/test_mi_battery_migrated.py": 15,
       "tests/test_mi_ingest.py": 10,
-      "tests/test_mi_battery_v110.py": 9
+      "tests/test_mi_battery_v110.py": 9,
+      "tests/test_mi_battery_v120.py": 11
     }
   },
   "runtime": {
@@ -78,9 +79,10 @@
     "stdlibOnly": true
   },
   "docs": [
-    "docs/小米身体电量v1.1.md",
+    "docs/小米身体电量v1.2.md",
     "docs/CHANGELOG.md",
     "docs/回测报告-小米身体电量1.1.md",
+    "docs/优化报告-1.2.md",
     "docs/身体电量选型.md",
     "agent/USAGE.md",
     "agent/REPORTING.md",
@@ -92,4 +94,4 @@
     "command": "python3 backtest/run_backtest.py --export <小米导出目录>",
     "note": "脚本随包，数据不入包"
   }
-}
+}\n

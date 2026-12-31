@@ -66,7 +66,7 @@ def test_whitelist_only_no_steps_no_training_fields():
 
 def test_build_marks_version_and_daily_observations():
     raw = mi_ingest.build_mi_raw(base_data())
-    assert raw["derived"]["mi_ingest_version"] == "2.1.0"
+    assert raw["derived"]["mi_ingest_version"] == "2.2.1"
     assert raw["derived"]["daily_observations"] is True
     assert raw["derived"]["source"] == "xiaomi"
 
