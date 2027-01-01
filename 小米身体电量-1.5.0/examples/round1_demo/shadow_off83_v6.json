@@ -1,0 +1,172 @@
+{
+  "kind": "candidate_shadow",
+  "source": "xiaomi",
+  "algoId": "xiaomi-body-battery",
+  "algorithm_version": "1.5.0",
+  "candidate_version": 6,
+  "active_version": 1,
+  "comparator_arm": "active",
+  "cutoff_exclusive": "2027-03-25",
+  "test_end": "2027-04-15",
+  "cutoff_rule": "max(candidate.window.end, active.window.end)，确保两个冻结参数集都没见过测试日期",
+  "config": {
+    "horizon_days": 21,
+    "min_days": 14,
+    "min_improve": 0.3,
+    "criterion_requested": "auto"
+  },
+  "criterion": "external",
+  "proxy_only": false,
+  "scored_dates": [
+    "2027-03-26",
+    "2027-03-27",
+    "2027-03-28",
+    "2027-03-29",
+    "2027-03-30",
+    "2027-03-31",
+    "2027-04-01",
+    "2027-04-02",
+    "2027-04-03",
+    "2027-04-04",
+    "2027-04-05",
+    "2027-04-06",
+    "2027-04-07",
+    "2027-04-08",
+    "2027-04-09",
+    "2027-04-10",
+    "2027-04-11",
+    "2027-04-12",
+    "2027-04-13",
+    "2027-04-14",
+    "2027-04-15"
+  ],
+  "metrics": {
+    "candidate": {
+      "n_days": 21,
+      "pre_mae": 21.71723187053714,
+      "pre_bias": 21.71723187053714,
+      "post_mae": 8.760728172034643,
+      "post_bias": 8.64007612999846,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.19047619047619047,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.9523809523809523,
+      "wake_jump_mae": 1.3392177401528074,
+      "readiness_n_days": 21,
+      "readiness_pairs": 179,
+      "readiness_concordance": 0.7569832402234636,
+      "readiness_spearman": 0.5952500041653837
+    },
+    "active": {
+      "n_days": 21,
+      "pre_mae": 21.152186151880752,
+      "pre_bias": 21.152186151880752,
+      "post_mae": 8.147335273595196,
+      "post_bias": 8.147335273595196,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.19047619047619047,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.9523809523809523,
+      "wake_jump_mae": 1.894088432851826,
+      "readiness_n_days": 21,
+      "readiness_pairs": 179,
+      "readiness_concordance": 0.8240223463687151,
+      "readiness_spearman": 0.7485618753389988
+    },
+    "default": {
+      "n_days": 21,
+      "pre_mae": 14.732476538702583,
+      "pre_bias": 14.529042060536426,
+      "post_mae": 8.207905251747905,
+      "post_bias": 8.096016288756521,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.19047619047619047,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.047619047619047616,
+      "wake_jump_mae": 3.4811828843037205,
+      "readiness_n_days": 21,
+      "readiness_pairs": 179,
+      "readiness_concordance": 0.8715083798882681,
+      "readiness_spearman": 0.8019375941634068
+    }
+  },
+  "guardrail_deltas_vs_comparator": {
+    "post_mae": 0.6133928984394466,
+    "pre_mae": 0.5650457186563891,
+    "wake_ceiling_rate": 0.0,
+    "pre_ceiling_rate": 0.0,
+    "wake_floor_rate": 0.0,
+    "pre_floor_rate": 0.0,
+    "anchor_sat_rate": 0.0,
+    "wake_jump_mae": -0.5548706926990186
+  },
+  "external_vs_comparator": {
+    "enough": true,
+    "concordance_delta": -0.06703910614525144,
+    "spearman_delta": -0.1533118711736151,
+    "improved": false,
+    "not_worse": false,
+    "passed": false
+  },
+  "stale_at_test_end": {
+    "candidate": false,
+    "active": false,
+    "default": false
+  },
+  "quality_gates_passed": false,
+  "proxy_improvement_ok": false,
+  "failure_reasons": [
+    "护栏指标恶化超过容忍范围。",
+    "外部盲测 readiness 方向一致性未达改善门槛。"
+  ],
+  "promotion_rule": "quality_gates_passed 且非 proxy_only 时 promote 可直接晋级（仍建议人工/策略复核）；proxy_only 时必须显式 --allow-proxy-promotion 才能晋级，且会在元数据中永久记录该豁免。",
+  "device_id": "demo-xiaomi-watch-001",
+  "readiness_channel": {
+    "schema_version": 1,
+    "runner_version": "1.1.1",
+    "input_days": 165,
+    "timing_mode": "verified_timestamps",
+    "timing_verified_days": 165,
+    "caller_attested_days": 0,
+    "max_recorded_lag_seconds": 360.0,
+    "hard_boundaries": {
+      "score_min": 1.0,
+      "score_max": 10.0,
+      "after_wake_max_seconds": 600,
+      "note": "score 限 [1,10]；提供 wake_at/recorded_at 时强制 wake_at 日期==键日期且记录间隔 0..600 秒。"
+    },
+    "linear_mapping_fitted": false,
+    "scale_mapping": {
+      "linear_mapping_fitted": false,
+      "fit_on_test_set": false,
+      "metrics": [
+        "pairwise_direction_concordance",
+        "spearman_rank_correlation"
+      ],
+      "note": "1-10 主观分与 0-100 电量不在训练集或测试集拟合任何 a+b*x 线性映射；只做无序标度方向一致率与 Spearman 等级相关。"
+    },
+    "arms": {
+      "candidate": {
+        "readiness_n_days": 21,
+        "readiness_pairs": 179,
+        "pairwise_concordance": 0.7569832402234636,
+        "spearman": 0.5952500041653837
+      },
+      "active": {
+        "readiness_n_days": 21,
+        "readiness_pairs": 179,
+        "pairwise_concordance": 0.8240223463687151,
+        "spearman": 0.7485618753389988
+      },
+      "default": {
+        "readiness_n_days": 21,
+        "readiness_pairs": 179,
+        "pairwise_concordance": 0.8715083798882681,
+        "spearman": 0.8019375941634068
+      }
+    }
+  }
+}

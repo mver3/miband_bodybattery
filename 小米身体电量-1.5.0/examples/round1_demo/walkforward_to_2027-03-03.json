@@ -1,0 +1,519 @@
+{
+  "kind": "policy_walkforward",
+  "source": "xiaomi",
+  "algoId": "xiaomi-body-battery",
+  "algorithm_version": "1.5.0",
+  "policy_rule": "guarded_chain_v1: cold_start 或 baseline_frozen 保持 chain_prev；任一 TIME_PARAM 状态为 validated_update 则采用 cand；chain_prev=None 且 clean_sleep_nights>=14 且三项基线(rhr/hrv/stress)至少一项 value 非空且 confidence>=0.5 时采用初始 cand；其余保持 chain_prev，不因 validated_keep/weak_identifiability 频繁换参。",
+  "config": {
+    "folds": 4,
+    "step_days": 7,
+    "horizon_days": 7,
+    "window_days": 28,
+    "reference_days": 56,
+    "min_days": 10,
+    "min_improve": 0.3,
+    "require_external_readiness": true,
+    "require_beat_active": true
+  },
+  "active_fixed_version": 1,
+  "active_fixed_caveat": "active_fixed 若在回测期之后才标定，对历史测试期有回看偏差（通常使对比对 challenger 更不利）；guarded_policy 链则从 None/预起点 seed 出发，严格只用各折训练截止日前的数据。",
+  "target_note": "所有参数组统一用不随注入参数变化的 obs_default 作参考目标；post_mae/pre_mae 为代理指标，obs_default 不是生理真值。外部盲测 readiness 用无序标度的 pairwise concordance 与 Spearman，不做训练集拟合映射。",
+  "folds": [
+    {
+      "fold": 0,
+      "train_end": "2027-02-03",
+      "test_start_exclusive": "2027-02-03",
+      "test_end": "2027-02-10",
+      "candidate_quality": {
+        "cold_start": false,
+        "baseline_frozen": false,
+        "valid_sleep_nights": 28,
+        "clean_sleep_nights": 25
+      },
+      "policy_decision": "adopt_temporal_validated_update:sleep_charge_discount,anchor_residual,anchor_gain",
+      "policy_param_version": 1,
+      "common_scored_days": 7,
+      "scored_dates": [
+        "2027-02-04",
+        "2027-02-05",
+        "2027-02-06",
+        "2027-02-07",
+        "2027-02-08",
+        "2027-02-09",
+        "2027-02-10"
+      ],
+      "fold_metrics": {
+        "default": {
+          "n_days": 7,
+          "pre_mae": 15.051367331521908,
+          "pre_bias": 11.325891953769021,
+          "post_mae": 8.382115984886132,
+          "post_bias": 6.333104527122045,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.14285714285714285,
+          "wake_jump_mae": 4.743262133229621
+        },
+        "active_fixed": {
+          "n_days": 7,
+          "pre_mae": 16.43579594911311,
+          "pre_bias": 16.43579594911311,
+          "post_mae": 6.148486543673015,
+          "post_bias": 4.787748140372152,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.7142857142857143,
+          "wake_jump_mae": 3.4972214200138914
+        },
+        "guarded_policy": {
+          "n_days": 7,
+          "pre_mae": 14.886909921281974,
+          "pre_bias": 11.346624485474292,
+          "post_mae": 7.664724162777056,
+          "post_bias": 2.1635551917441376,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.5714285714285714,
+          "wake_jump_mae": 4.704762568177707
+        }
+      },
+      "skipped": false
+    },
+    {
+      "fold": 1,
+      "train_end": "2027-02-10",
+      "test_start_exclusive": "2027-02-10",
+      "test_end": "2027-02-17",
+      "candidate_quality": {
+        "cold_start": false,
+        "baseline_frozen": false,
+        "valid_sleep_nights": 28,
+        "clean_sleep_nights": 26
+      },
+      "policy_decision": "adopt_temporal_validated_update:sleep_charge_discount",
+      "policy_param_version": 2,
+      "common_scored_days": 7,
+      "scored_dates": [
+        "2027-02-11",
+        "2027-02-12",
+        "2027-02-13",
+        "2027-02-14",
+        "2027-02-15",
+        "2027-02-16",
+        "2027-02-17"
+      ],
+      "fold_metrics": {
+        "default": {
+          "n_days": 7,
+          "pre_mae": 13.693259215053695,
+          "pre_bias": 13.693259215053695,
+          "post_mae": 7.727536900407287,
+          "post_bias": 7.727536900407287,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.2857142857142857,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.2857142857142857,
+          "wake_jump_mae": 2.5944794208554853
+        },
+        "active_fixed": {
+          "n_days": 7,
+          "pre_mae": 17.543010874023768,
+          "pre_bias": 17.543010874023768,
+          "post_mae": 5.02725708206555,
+          "post_bias": 4.918787580415178,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.2857142857142857,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.7142857142857143,
+          "wake_jump_mae": 0.28561177385217223
+        },
+        "guarded_policy": {
+          "n_days": 7,
+          "pre_mae": 17.677925689524503,
+          "pre_bias": 17.677925689524503,
+          "post_mae": 5.146224980741034,
+          "post_bias": 5.121907318263011,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.2857142857142857,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.5714285714285714,
+          "wake_jump_mae": 0.3179413779487561
+        }
+      },
+      "skipped": false
+    },
+    {
+      "fold": 2,
+      "train_end": "2027-02-17",
+      "test_start_exclusive": "2027-02-17",
+      "test_end": "2027-02-24",
+      "candidate_quality": {
+        "cold_start": false,
+        "baseline_frozen": false,
+        "valid_sleep_nights": 28,
+        "clean_sleep_nights": 26
+      },
+      "policy_decision": "adopt_temporal_validated_update:sleep_charge_discount,anchor_residual,anchor_gain",
+      "policy_param_version": 3,
+      "common_scored_days": 7,
+      "scored_dates": [
+        "2027-02-18",
+        "2027-02-19",
+        "2027-02-20",
+        "2027-02-21",
+        "2027-02-22",
+        "2027-02-23",
+        "2027-02-24"
+      ],
+      "fold_metrics": {
+        "default": {
+          "n_days": 7,
+          "pre_mae": 16.3655933302717,
+          "pre_bias": 15.041127727970117,
+          "post_mae": 9.481176510289222,
+          "post_bias": 8.75272042902335,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.0,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.2857142857142857,
+          "wake_jump_mae": 4.381329113160445
+        },
+        "active_fixed": {
+          "n_days": 7,
+          "pre_mae": 22.026782475031577,
+          "pre_bias": 22.026782475031577,
+          "post_mae": 9.313117077569498,
+          "post_bias": 9.313117077569498,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.8571428571428571,
+          "wake_jump_mae": 2.021056740890311
+        },
+        "guarded_policy": {
+          "n_days": 7,
+          "pre_mae": 20.534863936423953,
+          "pre_bias": 20.534863936423953,
+          "post_mae": 8.386146107977305,
+          "post_bias": 8.006210713251184,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.8571428571428571,
+          "wake_jump_mae": 2.8942668710012547
+        }
+      },
+      "skipped": false
+    },
+    {
+      "fold": 3,
+      "train_end": "2027-02-24",
+      "test_start_exclusive": "2027-02-24",
+      "test_end": "2027-03-03",
+      "candidate_quality": {
+        "cold_start": false,
+        "baseline_frozen": false,
+        "valid_sleep_nights": 28,
+        "clean_sleep_nights": 28
+      },
+      "policy_decision": "adopt_temporal_validated_update:sleep_charge_discount",
+      "policy_param_version": 4,
+      "common_scored_days": 7,
+      "scored_dates": [
+        "2027-02-25",
+        "2027-02-26",
+        "2027-02-27",
+        "2027-02-28",
+        "2027-03-01",
+        "2027-03-02",
+        "2027-03-03"
+      ],
+      "fold_metrics": {
+        "default": {
+          "n_days": 7,
+          "pre_mae": 19.186397186480885,
+          "pre_bias": 16.087674070926546,
+          "post_mae": 11.561719447507128,
+          "post_bias": 9.857421733952242,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.2857142857142857,
+          "wake_jump_mae": 2.2059356778329806
+        },
+        "active_fixed": {
+          "n_days": 7,
+          "pre_mae": 23.245497776206832,
+          "pre_bias": 23.245497776206832,
+          "post_mae": 10.904153412885506,
+          "post_bias": 10.904153412885506,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.7142857142857143,
+          "wake_jump_mae": 1.4034564371415474
+        },
+        "guarded_policy": {
+          "n_days": 7,
+          "pre_mae": 23.598015115807666,
+          "pre_bias": 23.598015115807666,
+          "post_mae": 11.204390982180964,
+          "post_bias": 10.934682672146526,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.14285714285714285,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.8571428571428571,
+          "wake_jump_mae": 1.367355209100083
+        }
+      },
+      "skipped": false
+    }
+  ],
+  "used_folds": 4,
+  "pooled": {
+    "default": {
+      "n_days": 28,
+      "pre_mae": 16.074154265832046,
+      "pre_bias": 14.036988241929848,
+      "post_mae": 9.288137210772442,
+      "post_bias": 8.167695897626231,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.14285714285714285,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.25,
+      "wake_jump_mae": 3.228707282741525,
+      "readiness_n_days": 28,
+      "readiness_pairs": 326,
+      "readiness_concordance": 0.75920245398773,
+      "readiness_spearman": 0.5947390754076708,
+      "stale_fold_share": 0.0
+    },
+    "active_fixed": {
+      "n_days": 28,
+      "pre_mae": 19.812771768593823,
+      "pre_bias": 19.812771768593823,
+      "post_mae": 7.848253529048393,
+      "post_bias": 7.480951552810583,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.17857142857142858,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.75,
+      "wake_jump_mae": 1.621662340543634,
+      "readiness_n_days": 28,
+      "readiness_pairs": 326,
+      "readiness_concordance": 0.6947852760736196,
+      "readiness_spearman": 0.46918085762837963,
+      "stale_fold_share": 0.0
+    },
+    "guarded_policy": {
+      "n_days": 28,
+      "pre_mae": 19.174428665759528,
+      "pre_bias": 18.289357306807602,
+      "post_mae": 8.100371558419091,
+      "post_bias": 6.556588973851214,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.17857142857142858,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.7142857142857143,
+      "wake_jump_mae": 2.1157766304375336,
+      "readiness_n_days": 28,
+      "readiness_pairs": 326,
+      "readiness_concordance": 0.6349693251533742,
+      "readiness_spearman": 0.34463535130585315,
+      "stale_fold_share": 0.0
+    }
+  },
+  "comparison_vs_default": {
+    "comparator": "default",
+    "comparator_pooled": {
+      "n_days": 28,
+      "pre_mae": 16.074154265832046,
+      "pre_bias": 14.036988241929848,
+      "post_mae": 9.288137210772442,
+      "post_bias": 8.167695897626231,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.14285714285714285,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.25,
+      "wake_jump_mae": 3.228707282741525,
+      "readiness_n_days": 28,
+      "readiness_pairs": 326,
+      "readiness_concordance": 0.75920245398773,
+      "readiness_spearman": 0.5947390754076708,
+      "stale_fold_share": 0.0
+    },
+    "mean_fold_post_mae_improvement": 1.1877656523533524,
+    "share_folds_positive": 1.0,
+    "fold_post_mae_deltas": [
+      0.717391822109076,
+      2.581311919666253,
+      1.0950304023119166,
+      0.35732846532616414
+    ],
+    "guardrail_deltas": {
+      "post_mae": -1.1877656523533506,
+      "pre_mae": 3.100274399927482,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.035714285714285726,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.4642857142857143,
+      "wake_jump_mae": -1.1129306523039912
+    },
+    "guardrail_checks": {
+      "wake_ceiling_not_worse": true,
+      "pre_ceiling_not_worse": true,
+      "floor_not_worse": true,
+      "anchor_sat_not_worse": false,
+      "day_jump_not_exploding": true,
+      "post_mae_not_regressing": true
+    },
+    "external": {
+      "enough": true,
+      "concordance_delta": -0.12423312883435578,
+      "spearman_delta": -0.25010372410181764,
+      "improved": false,
+      "not_worse": false,
+      "passed": false
+    },
+    "coverage_ok": true,
+    "proxy_improvement_ok": true,
+    "guardrails_ok": false,
+    "stale_ok": true,
+    "passed_without_external": false,
+    "passed_with_external": false
+  },
+  "comparison_vs_active_fixed": {
+    "comparator": "active_fixed",
+    "comparator_pooled": {
+      "n_days": 28,
+      "pre_mae": 19.812771768593823,
+      "pre_bias": 19.812771768593823,
+      "post_mae": 7.848253529048393,
+      "post_bias": 7.480951552810583,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.17857142857142858,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.75,
+      "wake_jump_mae": 1.621662340543634,
+      "readiness_n_days": 28,
+      "readiness_pairs": 326,
+      "readiness_concordance": 0.6947852760736196,
+      "readiness_spearman": 0.46918085762837963,
+      "stale_fold_share": 0.0
+    },
+    "mean_fold_post_mae_improvement": -0.2521180293706977,
+    "share_folds_positive": 0.25,
+    "fold_post_mae_deltas": [
+      -1.5162376191040412,
+      -0.11896789867548385,
+      0.9269709695921922,
+      -0.300237569295458
+    ],
+    "guardrail_deltas": {
+      "post_mae": 0.25211802937069816,
+      "pre_mae": -0.6383431028342947,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.0,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": -0.0357142857142857,
+      "wake_jump_mae": 0.4941142898938997
+    },
+    "guardrail_checks": {
+      "wake_ceiling_not_worse": true,
+      "pre_ceiling_not_worse": true,
+      "floor_not_worse": true,
+      "anchor_sat_not_worse": true,
+      "day_jump_not_exploding": true,
+      "post_mae_not_regressing": true
+    },
+    "external": {
+      "enough": true,
+      "concordance_delta": -0.059815950920245387,
+      "spearman_delta": -0.12454550632252648,
+      "improved": false,
+      "not_worse": false,
+      "passed": false
+    },
+    "coverage_ok": true,
+    "proxy_improvement_ok": false,
+    "guardrails_ok": true,
+    "stale_ok": true,
+    "passed_without_external": false,
+    "passed_with_external": false
+  },
+  "proxy_only": false,
+  "passed": false,
+  "failure_reasons": [
+    "guarded_policy 未通过相对 default 的外层门槛（含覆盖率/改善幅度/折一致性/护栏/外部指标要求）。",
+    "guarded_policy 未稳定优于当前 active_fixed（或 active_fixed 退化失败）。"
+  ],
+  "recommendation": "策略未通过外层验证：保留当前 active，不进入上线流程。",
+  "device_id": "demo-xiaomi-watch-001",
+  "readiness_channel": {
+    "schema_version": 1,
+    "runner_version": "1.1.1",
+    "input_days": 165,
+    "timing_mode": "verified_timestamps",
+    "timing_verified_days": 165,
+    "caller_attested_days": 0,
+    "max_recorded_lag_seconds": 360.0,
+    "hard_boundaries": {
+      "score_min": 1.0,
+      "score_max": 10.0,
+      "after_wake_max_seconds": 600,
+      "note": "score 限 [1,10]；提供 wake_at/recorded_at 时强制 wake_at 日期==键日期且记录间隔 0..600 秒。"
+    },
+    "linear_mapping_fitted": false,
+    "scale_mapping": {
+      "linear_mapping_fitted": false,
+      "fit_on_test_set": false,
+      "metrics": [
+        "pairwise_direction_concordance",
+        "spearman_rank_correlation"
+      ],
+      "note": "1-10 主观分与 0-100 电量不在训练集或测试集拟合任何 a+b*x 线性映射；只做无序标度方向一致率与 Spearman 等级相关。"
+    },
+    "arms": {
+      "default": {
+        "readiness_n_days": 28,
+        "readiness_pairs": 326,
+        "pairwise_concordance": 0.75920245398773,
+        "spearman": 0.5947390754076708
+      },
+      "active_fixed": {
+        "readiness_n_days": 28,
+        "readiness_pairs": 326,
+        "pairwise_concordance": 0.6947852760736196,
+        "spearman": 0.46918085762837963
+      },
+      "guarded_policy": {
+        "readiness_n_days": 28,
+        "readiness_pairs": 326,
+        "pairwise_concordance": 0.6349693251533742,
+        "spearman": 0.34463535130585315
+      }
+    }
+  }
+}

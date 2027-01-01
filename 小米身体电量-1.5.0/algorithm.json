@@ -23,7 +23,18 @@
     "python": "mi_battery.compute(raw)",
     "json": "mi_battery.run_json(raw_json)",
     "ingest": "mi_ingest.build_mi_raw(data)  (v2.2.1, whitelist)",
-    "module": "src/mi_battery.py"
+    "module": "src/mi_battery.py",
+    "pythonComputePersonal": "mi_battery.compute(raw, personal_params=ps)",
+    "pythonCalibrate": "mi_battery.calibrate(history, age=age, previous=prev)",
+    "pythonValidate": "mi_battery.validate_personal_params(ps)",
+    "pythonInject": "mi_battery.inject_personal_params(ps)",
+    "pythonAnomalies": "mi_battery.detect_anomalies(history, previous=prev)",
+    "pythonRollback": "mi_battery.rollback_parameters(cur, target=old, version=global_seq)",
+    "cliPersonal": "python3 run.py --input raw.json --personal-params params.json --pretty",
+    "cliCalibrate": "python3 run.py --calibrate --input history.json --age 16 --window-days 28 --pretty",
+    "personalAgentRunner": "python3 examples/personal_agent_runner.py --help",
+    "serveDeviceIsolated": "python3 examples/personal_agent_runner.py serve --input raw.json --device-id <DEVICE_ID> --registry <REG_DIR>",
+    "round1Demo": "python3 examples/run_round1_demo.py"
   },
   "inputs": {
     "whitelist": [
@@ -64,17 +75,23 @@
   },
   "tests": {
     "command": "python3 -m pytest tests -q",
-    "count": 80,
+    "count": 120,
+    "lastRun": {
+      "passed": 119,
+      "skipped": 1
+    },
     "files": {
       "tests/test_mi_battery.py": 19,
       "tests/test_mi_battery_migrated.py": 16,
-      "tests/test_mi_ingest.py": 10,
       "tests/test_mi_battery_v110.py": 9,
       "tests/test_mi_battery_v120.py": 11,
-      "tests/test_mi_sleep_analysis.py": 8,
       "tests/test_mi_battery_v140.py": 4,
-      "tests/test_mi_battery_v150.py": 3
-    }
+      "tests/test_mi_battery_v150.py": 3,
+      "tests/test_mi_ingest.py": 10,
+      "tests/test_mi_sleep_analysis.py": 8,
+      "tests/test_personalization.py": 40
+    },
+    "note": "count 为 pytest 收集总数；原有 80 项全通过，跨端/平台专属用例跳过 1 项。个人化测试文件共 40 个测试函数（Round-1 26 项 + Round-2 14 项，Round-2 新增项两端 0 跳过）。"
   },
   "runtime": {
     "python": ">=3.9",
@@ -92,11 +109,41 @@
     "agent/REPORTING.md",
     "agent/EXAMPLES.md",
     "agent/DATA.md",
-    "docs/睡眠分析.md"
+    "docs/睡眠分析.md",
+    "docs/个人化标定指南.md"
   ],
   "backtest": {
     "dir": "backtest",
     "command": "python3 backtest/run_backtest.py --export <小米导出目录>",
     "note": "脚本随包，数据不入包"
+  },
+  "personalization": {
+    "enabledByDefault": false,
+    "stateless": true,
+    "schemaVersion": "1.0",
+    "calibratorVersion": "1.0.0",
+    "algorithmVersionUnchanged": "1.5.0",
+    "source": "xiaomi",
+    "hrvSupported": true,
+    "paramNames": [
+      "resting_hr",
+      "max_hr",
+      "hrv_baseline",
+      "sleep_charge_discount",
+      "stress_sensitivity",
+      "stress_baseline",
+      "anchor_residual",
+      "anchor_gain"
+    ],
+    "coldStartMinValidSleepNights": 14,
+    "guide": "docs/个人化标定指南.md",
+    "note": "compute 不学习、不写文件；personal agent 负责调度、版本库、外层滚动前推验证、上线与回滚。",
+    "referenceRunner": "examples/personal_agent_runner.py",
+    "guideVersion": "1.5.0-round2.1",
+    "runnerVersion": "1.1.1",
+    "deviceIsolation": "runner_and_registry_layer_device_id_required",
+    "readinessBlindChannel": "optional_readiness_in_walkforward_and_shadow",
+    "demoScript": "examples/run_round1_demo.py",
+    "demoArtifactsDir": "examples/round1_demo"
   }
 }

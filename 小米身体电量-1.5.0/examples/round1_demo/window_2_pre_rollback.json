@@ -1,0 +1,107 @@
+{
+  "kind": "window_comparison",
+  "schema_version": 1,
+  "runner_version": "1.1.1",
+  "source": "xiaomi",
+  "algoId": "xiaomi-body-battery",
+  "algorithm_version": "1.5.0",
+  "start_exclusive": "2027-05-28",
+  "end_inclusive": "2027-06-11",
+  "n_days": 14,
+  "scored_dates": [
+    "2027-05-29",
+    "2027-05-30",
+    "2027-05-31",
+    "2027-06-01",
+    "2027-06-02",
+    "2027-06-03",
+    "2027-06-04",
+    "2027-06-05",
+    "2027-06-06",
+    "2027-06-07",
+    "2027-06-08",
+    "2027-06-09",
+    "2027-06-10",
+    "2027-06-11"
+  ],
+  "metrics": {
+    "current": {
+      "n_days": 14,
+      "pre_mae": 17.72804368452597,
+      "pre_bias": 17.318715971627466,
+      "post_mae": 9.10372019658036,
+      "post_bias": 7.7196272036075255,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.0,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.5,
+      "wake_jump_mae": 3.9168027086209567,
+      "readiness_n_days": 14,
+      "readiness_pairs": 72,
+      "readiness_concordance": 0.5,
+      "readiness_spearman": -0.0022848266397862563
+    },
+    "previous": {
+      "n_days": 14,
+      "pre_mae": 13.211384905038333,
+      "pre_bias": 10.710511091397288,
+      "post_mae": 6.017549608510677,
+      "post_bias": 2.749856555991808,
+      "wake_ceiling_rate": 0.0,
+      "pre_ceiling_rate": 0.0,
+      "wake_floor_rate": 0.0,
+      "pre_floor_rate": 0.0,
+      "anchor_sat_rate": 0.21428571428571427,
+      "wake_jump_mae": 3.70721545813949,
+      "readiness_n_days": 14,
+      "readiness_pairs": 72,
+      "readiness_concordance": 0.7083333333333334,
+      "readiness_spearman": 0.5003770341131901
+    }
+  },
+  "stale_at_test_end": {
+    "current": false,
+    "previous": false
+  },
+  "device_id": "demo-xiaomi-watch-001",
+  "readiness_channel": {
+    "schema_version": 1,
+    "runner_version": "1.1.1",
+    "input_days": 165,
+    "timing_mode": "verified_timestamps",
+    "timing_verified_days": 165,
+    "caller_attested_days": 0,
+    "max_recorded_lag_seconds": 360.0,
+    "hard_boundaries": {
+      "score_min": 1.0,
+      "score_max": 10.0,
+      "after_wake_max_seconds": 600,
+      "note": "score 限 [1,10]；提供 wake_at/recorded_at 时强制 wake_at 日期==键日期且记录间隔 0..600 秒。"
+    },
+    "linear_mapping_fitted": false,
+    "scale_mapping": {
+      "linear_mapping_fitted": false,
+      "fit_on_test_set": false,
+      "metrics": [
+        "pairwise_direction_concordance",
+        "spearman_rank_correlation"
+      ],
+      "note": "1-10 主观分与 0-100 电量不在训练集或测试集拟合任何 a+b*x 线性映射；只做无序标度方向一致率与 Spearman 等级相关。"
+    },
+    "arms": {
+      "current": {
+        "readiness_n_days": 14,
+        "readiness_pairs": 72,
+        "pairwise_concordance": 0.5,
+        "spearman": -0.0022848266397862563
+      },
+      "previous": {
+        "readiness_n_days": 14,
+        "readiness_pairs": 72,
+        "pairwise_concordance": 0.7083333333333334,
+        "spearman": 0.5003770341131901
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+[
+  {
+    "candidate_version": 2,
+    "category": "archive",
+    "rule_id": "P-02",
+    "matched_rules": [
+      "P-02",
+      "P-03"
+    ],
+    "action": "archive_candidate_keep_active",
+    "report_file": "shadow_c1_off40_proxy.json",
+    "decision_info_cutoff": "2027-03-03",
+    "kept_active_version": 1
+  },
+  {
+    "candidate_version": 3,
+    "category": "archive",
+    "rule_id": "P-03",
+    "matched_rules": [
+      "P-03"
+    ],
+    "action": "archive_candidate_keep_active",
+    "report_file": "shadow_off62_v3.json",
+    "decision_info_cutoff": "2027-03-25",
+    "kept_active_version": 1
+  },
+  {
+    "candidate_version": 4,
+    "category": "archive",
+    "rule_id": "P-04",
+    "matched_rules": [
+      "P-04"
+    ],
+    "action": "archive_candidate_keep_active_by_policy",
+    "report_file": "shadow_off69_v4.json",
+    "decision_info_cutoff": "2027-04-01",
+    "kept_active_version": 1
+  },
+  {
+    "candidate_version": 5,
+    "category": "archive",
+    "rule_id": "P-03",
+    "matched_rules": [
+      "P-03"
+    ],
+    "action": "archive_candidate_keep_active",
+    "report_file": "shadow_off76_v5.json",
+    "decision_info_cutoff": "2027-04-08",
+    "kept_active_version": 1
+  },
+  {
+    "candidate_version": 6,
+    "category": "archive",
+    "rule_id": "P-03",
+    "matched_rules": [
+      "P-03"
+    ],
+    "action": "archive_candidate_keep_active",
+    "report_file": "shadow_off83_v6.json",
+    "decision_info_cutoff": "2027-04-15",
+    "kept_active_version": 1
+  },
+  {
+    "candidate_version": 7,
+    "category": "archive",
+    "rule_id": "P-04",
+    "matched_rules": [
+      "P-04"
+    ],
+    "action": "archive_candidate_keep_active_by_policy",
+    "report_file": "shadow_off90_v7.json",
+    "decision_info_cutoff": "2027-04-22",
+    "kept_active_version": 1
+  },
+  {
+    "candidate_version": 10,
+    "category": "freeze",
+    "rule_id": "F-01",
+    "matched_rules": [
+      "F-01"
+    ],
+    "action": "hold_current_active_freeze_baselines_keep_previous",
+    "report_file": null,
+    "decision_info_cutoff": "2027-05-13",
+    "kept_active_version": 9
+  }
+]

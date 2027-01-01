@@ -1,6 +1,40 @@
 # 变更记录 · 小米身体电量
 
+## [1.5.0-personal-r2.1] 第三方检验修订（runner 1.1.1 / 指南 1.5.0-round2.1）— 2027-01-01
+
+- **不变保证（硬约束）**：`src/*_battery.py` 与 `src/*_ingest.py` 逐字节未改（SHA-256 与 Round-1 相同，`VERSION="1.5.0"`）；不传 `personal_params` 输出逐字段不变；零新增依赖（纯标准库）；充放电曲线形状、输出路由、默认输出一律未动。
+- **修 1 · 回测未来信息泄漏**：`slice_raw` 截断时剥掉 `derived.hr_max / rhr_median / hrv_baseline`（ingest 按整份导出预先汇总的全历史统计量）。此前 `compute` 的默认回退 `_hr_max` / `_rhr_median` 优先读 `derived`，会把截断日之后的观测带进回放曲线与 `obs_default` 参考目标，违反指南 §4.7 步骤 A 与 §6.4 自己写明的口径（`src` 内部 `_p_subraw` 一直是剥掉的，只有 runner 参考实现漏了）。
+- **修 2 · 护栏比例项收回**：`day_jump_not_exploding` 由 Round-2 交付版的 `max(2.5, 0.5*基线)` 收回为 `max(2.5, 0.15*基线)`。下限 2.5 保留（修“基线被晨间锚定压平后误杀去饱和恢复”）；比例项 0.5 只在基线跳变 > 5 时生效，交付产物里所有基线都在 1.1–4.8，无证据覆盖，等于无依据地把高波动基线容忍度放大 3.3 倍。对任意非负基线仍不小于 Round-1 的 `max(0.5, 0.15*基线)`。
+- **修 3 · 护栏不可评估不再崩溃**：`_guardrail_deltas` / `_guardrails_ok` 对缺失指标 None 安全并按不放行处理；`shadow-eval` / `walk-forward` 追加明确失败原因。此前样本外只有 1 个公共评分晨间日时会抛 `TypeError: unsupported operand type(s) for -: 'NoneType' and 'NoneType'`（CLI exit 3），而不是给出覆盖不足的正常报告。
+- **测试与产物**：`tests/test_personalization.py` 由 40 项扩至 43 个测试函数（新增 `test_r21_*` 3 项）；全套小米 `122 passed, 1 skipped`（收集 123 项）、华为 `110 passed, 1 skipped`（收集 111 项）。两仓 `examples/round1_demo/` 已用现行代码重新生成：所有数值结论逐字段不变，仅各报告 `runner_version`、连带更新的 `report_sha256` / `manifest.json` 哈希、以及 `run_record.json` 新增的护栏比例分支核对项与公式文本不同。指南修订至 `1.5.0-round2.1`（三份字节一致），同步 `algorithm.json` / `README.md` / `AGENTS.md` / `agent/USAGE.md`。
+
+## [1.5.0-personal-r2] 个人化标定 Round-2（runner 1.1.0 / 指南 1.5.0-round2）— 2027-01-01
+
+- **不变保证（硬约束）**：`src/mi_battery.py` 逐字节未改（`VERSION="1.5.0"`）；不传 `personal_params` 输出逐字段不变；零新增第三方依赖（纯 Python 标准库，AST 测试锁定）；确定性输出。
+- **学习闭环可演示**：新增 `examples/run_round1_demo.py` 与已生成产物 `examples/round1_demo/`（小米 27 个文件、华为 23 个文件）。以包内 `examples/sample_raw.json` 做阶段 0 审计后，接固定种子合成生理序列与合成盲测精力分（明确标注 `contains_real_user_data=False`、`readiness_is_simulated_not_human=True`，零真实用户数据）完整走「标定 → 验证 → shadow → 晋级/归档 → 冻结 → 回滚」。产出 `first_personal_params.json`（首个 `P-01` 正式晋级参数集）与 `run_record.json`，每个决策带 `rule_id`、`matched_rules` 和 `basis` 依据（`INIT-01 / D-01 / P-01 / P-02 / P-03 / P-04 / F-01 / R-03`）。两次独立子进程运行与提交副本逐字节一致（有测试锁定）。
+- **盲测主观精力通道（可选）**：`walk-forward` / `shadow-eval` / `compare_window_arms` 支持 `readiness`（1–10 分，起床 10 分钟内、看电量前记录；支持纯分数简表或带 `wake_at/recorded_at` 时间戳字典）。验证报告输出配对方向一致率（`pairwise_concordance` / `readiness_concordance`）与平均秩 Spearman 相关，**禁止拟合线性映射**（报告标 `linear_mapping_fitted=False`）。无数据或传空 `{}` / `None` 时整条通道静默跳过，报告与 Round-1 逐字节一致。
+- **版本库按设备强制隔离**：`Registry(root, device_id)` 绑定不可变 `device.json`；`_norm_envelope` 把 `device_id` 写入 envelope 顶层及整条 `previous` 链；`inject_for_device` / `compute_for_device` / CLI `serve` 拒绝扁平 dict、缺 `device_id` 与跨设备 envelope；`promote` 强制核对报告与候选 `device_id` 及报告 `active_version == 当前 active`。CLI 7 个子命令（`calibrate/show-active/walk-forward/shadow-eval/promote/rollback/serve`）的 `--device-id` 改为必填。
+- **audit 硬边界输出**：`coverage_audit` / CLI `audit` 直接输出 `valid_sleep_nights_3_to_16h`、`device_score_nights` 与 `active_switch_replay_scope`（最后 ≤28 个有睡眠记录日期、`initial_battery_b=50.0`、曲线起点与有效 `now` 锚点、受影响重算说明）；新增 `--now` 与 `--summary`（中文摘要写 stderr，stdout 保持纯 JSON）。新增 `compare_window_arms` 与 `evaluate_r03_rollback` 支撑预注册双窗回滚规则 `R-03`。
+- **runner 判据调整与兼容性说明**：`_guardrails_ok` 的 `day_jump_not_exploding` 阈值由 `max(0.5, 0.15*基线)` 改为 `max(2.5, 0.5*基线)`（`d` 为增量差值，防止基线被晨间锚定压平后误杀去饱和恢复；新阈值对非负基线不小于旧阈值）。算法层 `MOD.compute` / `MOD.validate_personal_params` 为兼容 Round-1 **仍接受扁平 dict**（设备强制隔离在 runner/版本库层）；`calibrate-local` 传 `--device-id` 且给 `--previous` 时校验 `previous` 同设备来源。
+- **测试与文档**：`tests/test_personalization.py` 由 26 项扩至 40 个测试函数；全套小米 `119 passed, 1 skipped`（收集 120 项）、华为 `107 passed, 1 skipped`（收集 108 项）。指南修订至 `1.5.0-round2`（三份字节一致），同步 `algorithm.json` / `README.md` / `AGENTS.md` / `agent/USAGE.md`。
+
 语义：0–100，**越高越有电**；入口始终是 `mi_ingest.build_mi_raw(data) → mi_battery.compute(raw)`。
+
+## 1.5.0 扩展 — 2027-01-01（个人参数层：参数注入 / 无状态标定接口）
+
+- 扁平参数 dict 严格去重：同一规范参数名被规范名与别名（或多个别名）重复指定时抛 `ValueError`，杜绝按字典遍历顺序静默覆盖。
+- 补全 `docs/个人化标定指南.md` 与 `examples/personal_agent_runner.py`（不可变版本库 / SHA-256 / 策略滚动前推 / 候选影子 / 单调晋级与回滚）。
+
+> 算法版本 `VERSION` 保持 **`1.5.0`** 不变，避免破坏既有工具路由与版本契约；核心物理骨架、充放电比例、默认常量与默认输出路径不动。
+
+- 新增 `personal_params`（或别名 `params`）可选注入与 `personalization` 元数据；不传时与 1.5.0 原输出逐字段一致（有测试整棵比较）。
+- 新增纯函数接口：`calibrate`（别名 `calibrate_personal_params` / `calibrate_parameters`、`calibrate_json`）、`validate_personal_params` / `inject_personal_params`、`detect_anomalies`、`rollback_parameters`（别名 `rollback_personal_params`）；`run_json` 支持参数注入与包装对象。
+- 覆盖 8 项参数：`resting_hr`、`max_hr`、`hrv_baseline`（华为恒 `unsupported`）、`sleep_charge_discount`、`stress_sensitivity`、`stress_baseline`、`anchor_residual`、`anchor_gain`。
+- 防护：`有效睡眠 <14 晚` 冷启动（默认/粗先验 + 宽 tolerance + 低置信）；实测最大心率优先于 Tanaka 年龄兜底；异常日与 agent 排除日分离；连续 ≥7 天高压/制度性偏移或 `context.freeze` 触发基线冻结；目标触顶截尾剔除；固定 `obs_default` 标签回放 + 时间顺序选择留出；支持上一版本回滚与全局单调新序号回滚。
+- CLI：`run.py` 非破坏增加 `--personal-params`（别名 `--params`）、`--calibrate`、`--age`、`--previous`、`--window-days`、`--reference-days`、`--exclude-dates`、`--end-date`；补齐既有 schema 已声明的 `--now`。默认调用输出与退出码不变。
+- 测试：新增 `tests/test_personalization.py` 26 项收集用例；全套 `105 passed, 1 skipped`（收集 106 项，原有 80 项全部通过）。
+- 参考实现：新增 `examples/personal_agent_runner.py`（纯标准库）：不可变版本库、SHA-256 校验、全局单调版本晋级与原子指针切换、无未来泄漏的策略级滚动前推、候选前瞻影子评估与带防呆的回滚 CLI。
+- 文档与元数据：新增《个人化标定指南》（`docs/个人化标定指南.md`）并同步 README / AGENTS / agent 文档；修复两份 `agent/tool_schema.json` 原有的 JSON 语法错误并补 `personal_params` 字段。
 
 ## 1.5.0 — 2027-01-01（跨设备口径字段；电量数值不变）
 

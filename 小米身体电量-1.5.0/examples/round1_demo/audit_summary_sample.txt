@@ -1,0 +1,9 @@
+audit 核对摘要（runner 1.1.1）
+  valid_sleep_nights_3_to_16h = 14
+  device_score_nights = 0
+  切换 active 后的历史重算范围：最后 14 / 28 个有睡眠记录日期，初始 b = 50.0
+  重算首日 first_replay_sleep_date = 2026-12-19（curve_start_local = 2026-12-19T00:00:00）
+  回放末日 last_replay_sleep_date = 2027-01-01
+  有效锚点 effective_now_local = 2027-01-01T23:59:00（stale = False）
+  受影响回放日期列表 = 2026-12-19,2026-12-20,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01
+  早于 first_replay_sleep_date 00:00 的历史日期不在 compute 回放段内，不被本次切换重算。

@@ -1,7 +1,7 @@
 {
   "name": "xiaomi_body_battery",
   "title": "小米身体电量（纯生活 · 与步数无关）",
-  "description": "输入小米手环的睡眠分期、HRV 与基线、静息/全天心率、压力时间序列，输出 0–100 的身体电量（越高越有电），并给出今日充电/放电、明晨预测、生活情景与置信度。不读取步数与任何训练数据，运动时段自动剔除。",
+  "description": "输入小米手环的睡眠分期、HRV 与基线、静息/全天心率、压力时间序列，输出 0–100 的身体电量（越高越有电），并给出今日充电/放电、明晨预测、生活情景与置信度。不读取步数与任何训练数据，运动时段自动剔除。 可选注入本端 personal_params 做个人化计算；不注入时走原默认模型。",
   "version": "1.5.0",
   "runtime": {
     "kind": "python",
@@ -24,50 +24,220 @@
       "now": {
         "type": "string",
         "description": "可选；覆盖 raw 的 now（本地 ISO 时间，如 2026-12-20T20:00:00）"
+      },
+      "personal_params": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "可选个人参数集：mi_battery.calibrate(...) 的完整输出，或扁平参数 dict（参数名→数值或 value/confidence/version/tolerance 对象）。不传或为 null 时输出与默认算法完全一致。仅允许本设备来源参数。"
       }
     },
-    "oneOf": [{"required": ["input_path"]}, {"required": ["raw"]}]
+    "oneOf": [
+      {
+        "required": [
+          "input_path"
+        ]
+      },
+      {
+        "required": [
+          "raw"
+        ]
+      }
+    ]
   },
   "returns": {
     "type": "object",
-    "required": ["battery", "level", "drain", "forecast", "confidence", "drivers", "explain"],
+    "required": [
+      "battery",
+      "level",
+      "drain",
+      "forecast",
+      "confidence",
+      "drivers",
+      "explain"
+    ],
     "properties": {
-      "battery": {"type": "number", "minimum": 0, "maximum": 100, "description": "当前电量，越高越有电"},
-      "summary": {"type": "string", "description": "一行摘要（电量/今晨/今晚最低/明早）"},\n      "sleep_analysis": {"type": "object", "description": "睡眠分析：structure/baseline/quality/debt/consistency/trend_7d/insights"},
-      "caliber": {"type": "object", "description": "跨设备口径说明：scope/exercise_handling/sleep_charge_scale/anchor/cross_device_hint"}
-      "bWakeToday": {"type": ["number", "null"], "description": "今晨锚定后电量"},
-      "bEndToday": {"type": ["number", "null"], "description": "今日 24:00 / 预测午夜电量"},
-      "stress_equiv": {"type": "number", "description": "等价压力分 = 100 − battery，越高越累"},
-      "level": {"type": "object", "properties": {
-        "key": {"type": "string", "enum": ["full", "good", "low", "depleted"]},
-        "label": {"type": "string"},
-        "advice": {"type": "string"}}},
-      "drain": {"type": "object", "properties": {
-        "today_charge": {"type": "number"},
-        "today_discharge": {"type": "number"},
-        "anchor_delta": {"type": "number"},
-        "exercise_excluded_min": {"type": "number"},
-        "net": {"type": "number"}}},
-      "forecast": {"type": "object", "properties": {
-        "tonight_min": {"type": "number"},
-        "tomorrow_wake": {"type": "number"},
-        "sleep_gain": {"type": "number"},
-        "typical_bedtime": {"type": "string"}}},
-      "scenarios": {"type": "array", "items": {"type": "object", "properties": {
-        "key": {"type": "string"}, "label": {"type": "string"},
-        "tomorrow_wake": {"type": "number"}, "gain_vs_plan": {"type": "number"}}}},
-      "confidence": {"type": "object", "properties": {
-        "level": {"type": "string", "enum": ["high", "medium", "low"]},
-        "score": {"type": "number"},
-        "hrv_baseline": {"type": "object"},
-        "warnings": {"type": "array", "items": {"type": "string"}}}},
-      "drivers": {"type": "array", "items": {"type": "object", "properties": {
-        "key": {"type": "string"}, "label": {"type": "string"},
-        "direction": {"type": "string"}, "severity": {"type": "number"},
-        "text": {"type": "string"}}}},
-      "advice": {"type": "array", "items": {"type": "string"}},
-      "explain": {"type": "string"},
-      "notes": {"type": "array", "items": {"type": "string"}}
+      "battery": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "当前电量，越高越有电"
+      },
+      "summary": {
+        "type": "string",
+        "description": "一行摘要（电量/今晨/今晚最低/明早）"
+      },
+      "sleep_analysis": {
+        "type": "object",
+        "description": "睡眠分析：structure/baseline/quality/debt/consistency/trend_7d/insights"
+      },
+      "caliber": {
+        "type": "object",
+        "description": "跨设备口径说明：scope/exercise_handling/sleep_charge_scale/anchor/cross_device_hint"
+      },
+      "bWakeToday": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "今晨锚定后电量"
+      },
+      "bEndToday": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "今日 24:00 / 预测午夜电量"
+      },
+      "stress_equiv": {
+        "type": "number",
+        "description": "等价压力分 = 100 − battery，越高越累"
+      },
+      "level": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "full",
+              "good",
+              "low",
+              "depleted"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "advice": {
+            "type": "string"
+          }
+        }
+      },
+      "drain": {
+        "type": "object",
+        "properties": {
+          "today_charge": {
+            "type": "number"
+          },
+          "today_discharge": {
+            "type": "number"
+          },
+          "anchor_delta": {
+            "type": "number"
+          },
+          "exercise_excluded_min": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number"
+          }
+        }
+      },
+      "forecast": {
+        "type": "object",
+        "properties": {
+          "tonight_min": {
+            "type": "number"
+          },
+          "tomorrow_wake": {
+            "type": "number"
+          },
+          "sleep_gain": {
+            "type": "number"
+          },
+          "typical_bedtime": {
+            "type": "string"
+          }
+        }
+      },
+      "scenarios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "tomorrow_wake": {
+              "type": "number"
+            },
+            "gain_vs_plan": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "confidence": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "score": {
+            "type": "number"
+          },
+          "hrv_baseline": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "drivers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "direction": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "advice": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "explain": {
+        "type": "string"
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "personalization": {
+        "type": "object",
+        "description": "仅注入 personal_params 时出现：schema_version/version/values/confidence/versions/tolerance/active/warnings"
+      }
     }
   },
   "when_to_use": [
@@ -83,6 +253,8 @@
   "errors": [
     "缺少睡眠数据（sleep 为空）→ ValueError，提示先同步小米睡眠记录",
     "输入不是 dict / 不是合法 JSON → ValueError / exit 2",
-    "缺心率或压力序列不会报错，但 confidence 降低并给 warnings"
+    "缺心率或压力序列不会报错，但 confidence 降低并给 warnings",
+    "personal_params 越界、含未知参数键、含 NaN/Inf、max_hr<=resting_hr、跨设备来源或 schema/algorithm_version 不匹配 → ValueError（CLI exit 3）",
+    "--calibrate 输入未过 ingest 的 entries/health_stat → ValueError（CLI exit 3，stderr 提示先过 ingest）"
   ]
 }

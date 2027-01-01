@@ -1,0 +1,1566 @@
+{
+  "demo_schema_version": "1.0.0",
+  "runner_version": "1.1.1",
+  "guide_version": "1.5.0-round2.1",
+  "kind": "round2_personal_agent_closed_loop_demo",
+  "platform": "xiaomi",
+  "algoId": "xiaomi-body-battery",
+  "source": "xiaomi",
+  "algorithm_version": "1.5.0",
+  "target_device_id": "demo-xiaomi-watch-001",
+  "data_provenance": {
+    "sample_file": "examples/sample_raw.json",
+    "sample_file_sha256": "8d364a984c474f238b2ba104521220a2c3b2d4cc2cbe5f0a173b7eab28f0335a",
+    "sample_last_sleep_date": "2027-01-01",
+    "synthetic_extension_first_sleep_date": "2027-01-02",
+    "synthetic_extension_last_sleep_date": "2027-06-15",
+    "synthetic_extension_days": 165,
+    "rng": "python random.Random(42) 固定调用顺序",
+    "contains_real_user_data": false,
+    "readiness_is_simulated_not_human": true,
+    "schedule": [
+      {
+        "i_start": 118,
+        "first_offset_day_off": 119,
+        "overrides": {
+          "stress_mu0": 84.0,
+          "stress_score_slope": 0.0,
+          "score_mu0": 74.0
+        }
+      },
+      {
+        "i_start": 132,
+        "first_offset_day_off": 133,
+        "overrides": {
+          "h_base": 6.2,
+          "score_mu0": 64,
+          "score_h_slope": 12.0,
+          "rhr_mean": 54.0,
+          "stress_mu0": 33.0,
+          "stress_score_slope": -0.25
+        }
+      }
+    ],
+    "policy_thresholds": {
+      "weekly_cutoff_offsets": [
+        62,
+        69,
+        76,
+        83,
+        90,
+        97,
+        104,
+        111
+      ],
+      "horizon_days": 21,
+      "min_days": 14,
+      "min_improve": 0.3,
+      "policy_dual_external_cd_min": 0.02,
+      "policy_dual_external_sp_min": 0.03
+    }
+  },
+  "summary": {
+    "decision_counts_by_category": {
+      "init": 1,
+      "archive": 6,
+      "promote": 1,
+      "freeze": 1,
+      "rollback": 1
+    },
+    "total_decisions": 10,
+    "required_categories_present": [
+      "archive",
+      "promote",
+      "freeze",
+      "rollback"
+    ],
+    "rule_ids_referenced": [
+      "F-01",
+      "INIT-01",
+      "P-01",
+      "P-02",
+      "P-03",
+      "P-04",
+      "R-03"
+    ],
+    "initial_active_version": 1,
+    "first_promoted_active_version": 9,
+    "final_active_version_after_rollback": 11,
+    "first_personal_params_file": "first_personal_params.json",
+    "initial_active_params_file": "initial_active_params.json",
+    "final_active_after_rollback_params_file": "final_active_after_rollback_params.json"
+  },
+  "phase_timeline": [
+    {
+      "phase": "0_audit_sample",
+      "sample_last_sleep_date": "2027-01-01",
+      "output": "audit_sample_only.json"
+    },
+    {
+      "phase": "1_bootstrap_init",
+      "cutoff": "2027-01-27",
+      "active_version": 1,
+      "rule_id": "INIT-01"
+    },
+    {
+      "phase": "2_c1_proxy_shadow_rejected_archived",
+      "cutoff": "2027-02-10",
+      "shadow_test_end": "2027-03-03",
+      "rule_id": "P-02"
+    },
+    {
+      "phase": "3_policy_walkforward_validation",
+      "info_cutoff": "2027-03-03",
+      "report_file": "walkforward_to_2027-03-03.json"
+    },
+    {
+      "phase": "4_weekly_external_shadow_scan_and_first_promotion",
+      "candidates_evaluated_offsets": [
+        62,
+        69,
+        76,
+        83,
+        90,
+        97
+      ],
+      "promoted_cutoff": "2027-04-08",
+      "promoted_active_version": 9
+    },
+    {
+      "phase": "5_prolonged_high_stress_freeze",
+      "freeze_days_offsets": [
+        119,
+        132
+      ],
+      "freeze_end": "2027-05-13",
+      "rule_id": "F-01"
+    },
+    {
+      "phase": "6_two_window_monitoring_and_r03_rollback",
+      "windows": [
+        [
+          "2027-05-14",
+          "2027-05-28"
+        ],
+        [
+          "2027-05-28",
+          "2027-06-11"
+        ]
+      ],
+      "new_active_version_after_rollback": 11,
+      "rule_id": "R-03"
+    },
+    {
+      "phase": "7_guard_and_hard_boundary_verifications",
+      "all_passed": true
+    }
+  ],
+  "weekly_candidate_scan": [
+    {
+      "cutoff_offset": 62,
+      "cutoff_date": "2027-03-04",
+      "candidate_version": 3,
+      "report_file": "shadow_off62_v3.json",
+      "criterion": "external",
+      "proxy_only": false,
+      "quality_gates_passed": false,
+      "concordance_delta": 0.005208333333333259,
+      "spearman_delta": 0.023064281711033807,
+      "policy_dual_external_ok": false
+    },
+    {
+      "cutoff_offset": 69,
+      "cutoff_date": "2027-03-11",
+      "candidate_version": 4,
+      "report_file": "shadow_off69_v4.json",
+      "criterion": "external",
+      "proxy_only": false,
+      "quality_gates_passed": true,
+      "concordance_delta": 0.010256410256410331,
+      "spearman_delta": 0.03931861476197562,
+      "policy_dual_external_ok": false
+    },
+    {
+      "cutoff_offset": 76,
+      "cutoff_date": "2027-03-18",
+      "candidate_version": 5,
+      "report_file": "shadow_off76_v5.json",
+      "criterion": "external",
+      "proxy_only": false,
+      "quality_gates_passed": false,
+      "concordance_delta": -0.03208556149732622,
+      "spearman_delta": -0.058049968766853866,
+      "policy_dual_external_ok": false
+    },
+    {
+      "cutoff_offset": 83,
+      "cutoff_date": "2027-03-25",
+      "candidate_version": 6,
+      "report_file": "shadow_off83_v6.json",
+      "criterion": "external",
+      "proxy_only": false,
+      "quality_gates_passed": false,
+      "concordance_delta": -0.06703910614525144,
+      "spearman_delta": -0.1533118711736151,
+      "policy_dual_external_ok": false
+    },
+    {
+      "cutoff_offset": 90,
+      "cutoff_date": "2027-04-01",
+      "candidate_version": 7,
+      "report_file": "shadow_off90_v7.json",
+      "criterion": "external",
+      "proxy_only": false,
+      "quality_gates_passed": true,
+      "concordance_delta": 0.02472527472527475,
+      "spearman_delta": 0.026413397540683836,
+      "policy_dual_external_ok": false
+    },
+    {
+      "cutoff_offset": 97,
+      "cutoff_date": "2027-04-08",
+      "candidate_version": 8,
+      "report_file": "shadow_off97_v8.json",
+      "criterion": "external",
+      "proxy_only": false,
+      "quality_gates_passed": true,
+      "concordance_delta": 0.03157894736842104,
+      "spearman_delta": 0.059701574633212684,
+      "policy_dual_external_ok": true
+    }
+  ],
+  "walkforward_validation_summary": {
+    "file": "walkforward_to_2027-03-03.json",
+    "info_cutoff": "2027-03-03",
+    "passed": false,
+    "proxy_only": false,
+    "criterion_note": "策略 walk-forward 验证的是 guarded 学习策略，不直接晋级单个冻结候选；具体参数晋级以冻结候选的前瞻 shadow 为准（指南 §6.4/§6.5）。",
+    "failure_reasons_if_any": [
+      "guarded_policy 未通过相对 default 的外层门槛（含覆盖率/改善幅度/折一致性/护栏/外部指标要求）。",
+      "guarded_policy 未稳定优于当前 active_fixed（或 active_fixed 退化失败）。"
+    ],
+    "require_external_readiness": true,
+    "external_passed_vs_default": false
+  },
+  "steps": [
+    {
+      "type": "cli_call",
+      "label": "audit_sample_only",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_boot_off26",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_c1_off40",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_c1_no_readiness",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_c1_no_waiver_expected_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "walk_forward_policy_validation",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_weekly_off62",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_weekly_off62",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_off62_expected_gate_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_weekly_off69",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_weekly_off69",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_weekly_off76",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_weekly_off76",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_off76_expected_gate_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_weekly_off83",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_weekly_off83",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_off83_expected_gate_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_weekly_off90",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_weekly_off90",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_weekly_off97",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_weekly_off97",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_off97_accepted",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "calibrate_freeze_end",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "shadow_eval_freeze_probe",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "rollback_r03_cli",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "serve_cross_device_envelope_expected_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "serve_flat_dict_expected_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_cross_device_report_expected_reject",
+      "returncode": 3
+    },
+    {
+      "type": "cli_call",
+      "label": "audit_full_history",
+      "returncode": 0
+    },
+    {
+      "type": "cli_call",
+      "label": "promote_with_walkforward_report_expected_reject",
+      "returncode": 3
+    }
+  ],
+  "cli_invocations": [
+    {
+      "label": "audit_sample_only",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py audit --input examples/sample_raw.json --now 2027-01-01T23:59:00 --summary --pretty"
+    },
+    {
+      "label": "calibrate_boot_off26",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-01-27 --note bootstrap_off26"
+    },
+    {
+      "label": "calibrate_c1_off40",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-02-10 --note C1_no_readiness"
+    },
+    {
+      "label": "shadow_eval_c1_no_readiness",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 2 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --out shadow_c1_off40_proxy.json"
+    },
+    {
+      "label": "promote_c1_no_waiver_expected_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 2 --report shadow_c1_off40_proxy.json"
+    },
+    {
+      "label": "walk_forward_policy_validation",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py walk-forward --input <work>/history_to_2027-03-03.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --folds 4 --step-days 7 --horizon-days 7 --min-days 10 --min-improve 0.3 --require-external-readiness --readiness blind_readiness.json --out walkforward_to_2027-03-03.json"
+    },
+    {
+      "label": "calibrate_weekly_off62",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-03-04 --note weekly_candidate_off62"
+    },
+    {
+      "label": "shadow_eval_weekly_off62",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 3 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_off62_v3.json"
+    },
+    {
+      "label": "promote_off62_expected_gate_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 3 --report shadow_off62_v3.json"
+    },
+    {
+      "label": "calibrate_weekly_off69",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-03-11 --note weekly_candidate_off69"
+    },
+    {
+      "label": "shadow_eval_weekly_off69",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 4 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_off69_v4.json"
+    },
+    {
+      "label": "calibrate_weekly_off76",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-03-18 --note weekly_candidate_off76"
+    },
+    {
+      "label": "shadow_eval_weekly_off76",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 5 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_off76_v5.json"
+    },
+    {
+      "label": "promote_off76_expected_gate_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 5 --report shadow_off76_v5.json"
+    },
+    {
+      "label": "calibrate_weekly_off83",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-03-25 --note weekly_candidate_off83"
+    },
+    {
+      "label": "shadow_eval_weekly_off83",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 6 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_off83_v6.json"
+    },
+    {
+      "label": "promote_off83_expected_gate_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 6 --report shadow_off83_v6.json"
+    },
+    {
+      "label": "calibrate_weekly_off90",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-04-01 --note weekly_candidate_off90"
+    },
+    {
+      "label": "shadow_eval_weekly_off90",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 7 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_off90_v7.json"
+    },
+    {
+      "label": "calibrate_weekly_off97",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-04-08 --note weekly_candidate_off97"
+    },
+    {
+      "label": "shadow_eval_weekly_off97",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 8 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_off97_v8.json"
+    },
+    {
+      "label": "promote_off97_accepted",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 8 --report shadow_off97_v8.json"
+    },
+    {
+      "label": "calibrate_freeze_end",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py calibrate --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --age 16 --window-days 28 --end-date 2027-05-13 --note freeze_probe_14d_high_stress"
+    },
+    {
+      "label": "shadow_eval_freeze_probe",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py shadow-eval --input synthetic_full_raw.json --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 10 --horizon-days 21 --min-days 14 --min-improve 0.3 --criterion auto --readiness blind_readiness.json --out shadow_freeze_probe_v10.json"
+    },
+    {
+      "label": "rollback_r03_cli",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py rollback --registry <registry> --device-id demo-xiaomi-watch-001 --note R-03 two consecutive 14d windows external degradation --pretty"
+    },
+    {
+      "label": "serve_cross_device_envelope_expected_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py serve --input synthetic_full_raw.json --device-id demo-xiaomi-watch-001 --params <work>/device_b_envelope.json --now 2027-06-11T23:59:00"
+    },
+    {
+      "label": "serve_flat_dict_expected_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py serve --input synthetic_full_raw.json --device-id demo-xiaomi-watch-001 --params <work>/flat_params.json --now 2027-06-11T23:59:00"
+    },
+    {
+      "label": "promote_cross_device_report_expected_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 2 --report <work>/cross_device_shadow_report.json"
+    },
+    {
+      "label": "audit_full_history",
+      "returncode": 0,
+      "command_display": "python3 examples/personal_agent_runner.py audit --input <work>/history_for_full_audit.json --now 2027-06-11T23:59:00 --summary"
+    },
+    {
+      "label": "promote_with_walkforward_report_expected_reject",
+      "returncode": 3,
+      "command_display": "python3 examples/personal_agent_runner.py promote --registry <registry> --device-id demo-xiaomi-watch-001 --candidate-version 8 --report walkforward_to_2027-03-03.json"
+    }
+  ],
+  "decisions": [
+    {
+      "step": 1,
+      "phase": "bootstrap",
+      "category": "init",
+      "rule_id": "INIT-01",
+      "matched_rules": [
+        "INIT-01"
+      ],
+      "guide_ref": "§6.2 初始无 active 分支；§6.4 _policy_decide 初始分支",
+      "decision_time": "2027-01-27T21:00:00",
+      "decision_info_cutoff": "2027-01-27",
+      "calibrated_cutoff": "2027-01-27",
+      "action": "set_initial_active",
+      "subject": {
+        "registry_version": 1,
+        "candidate_version": 1
+      },
+      "active_before_version": null,
+      "active_after_version": 1,
+      "active_changed": true,
+      "basis": {
+        "cold_start": false,
+        "baseline_frozen": false,
+        "clean_sleep_nights": 25,
+        "window_valid_sleep_nights": 28,
+        "policy_decision_reason": "adopt_temporal_validated_update:sleep_charge_discount,anchor_residual,anchor_gain",
+        "thresholds": {
+          "non_cold_non_frozen": true,
+          "init_policy_adopt_prefix": "adopt_"
+        },
+        "conditions": {
+          "non_cold": true,
+          "non_frozen": true,
+          "policy_adopts": true
+        }
+      }
+    },
+    {
+      "step": 2,
+      "phase": "shadow_without_blind_readiness",
+      "category": "archive",
+      "rule_id": "P-02",
+      "matched_rules": [
+        "P-02",
+        "P-03"
+      ],
+      "guide_ref": "§6.5 proxy_only 晋级豁免规则；§6.2 候选未过验证保持旧 active",
+      "decision_time": "2027-03-03T21:00:00",
+      "decision_info_cutoff": "2027-03-03",
+      "calibrated_cutoff": "2027-02-10",
+      "action": "archive_candidate_keep_active",
+      "subject": {
+        "candidate_version": 2,
+        "report_file": "shadow_c1_off40_proxy.json",
+        "report_sha256": "8edf3f61ea678ce3860383e1a2e71d0e7700597103bd5724cb7b97aabd3082f1"
+      },
+      "active_before_version": 1,
+      "active_after_version": 1,
+      "active_changed": false,
+      "basis": {
+        "proxy_only": true,
+        "quality_gates_passed": false,
+        "criterion": "proxy",
+        "allow_proxy_promotion_used": false,
+        "promote_cli_returncode": 3,
+        "promote_cli_stderr": "personal_agent_runner 失败：该报告仅使用代理指标（proxy_only=True）。须补盲测主观评分或显式加 --allow-proxy-promotion 确认风险。（同时 quality_gates_passed=False：['候选相对对照的 post_mae 改善 -0.3824 未达 min_improve=0.3000。']）",
+        "thresholds": {
+          "promote_requires_quality_gates_passed": true,
+          "promote_without_waiver_requires_proxy_only_false": true
+        },
+        "conditions": {
+          "proxy_only_blocked_without_waiver": true,
+          "active_kept_unchanged": true
+        },
+        "post_mae_vs_active_note": "C1 代理 post_mae 接近 active 不代表接近人的真实精力（obs_default 非生理真值）；未收集盲测分时一律不因代理擦边而晋级。",
+        "param_diffs_vs_active": [
+          {
+            "param": "anchor_residual",
+            "old_value": -6.0,
+            "new_value": -8.0,
+            "delta": -2.0,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 47.35,
+            "delta": -1.65,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 54.0,
+            "delta": 1.5,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 30.7,
+            "delta": 0.8,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "phase": "weekly_external_shadow",
+      "category": "archive",
+      "rule_id": "P-03",
+      "matched_rules": [
+        "P-03"
+      ],
+      "guide_ref": "§6.5 外部盲测/护栏门槛未过拒绝晋级；§6.2 保持旧 active",
+      "decision_time": "2027-03-25T21:00:00",
+      "decision_info_cutoff": "2027-03-25",
+      "calibrated_cutoff": "2027-03-04",
+      "action": "archive_candidate_keep_active",
+      "subject": {
+        "candidate_version": 3,
+        "report_file": "shadow_off62_v3.json",
+        "report_sha256": "4627b5f7658681ad37182ff6b247d0dd1fd7a12fb51eb223a1c16442eec4eccc"
+      },
+      "active_before_version": 1,
+      "active_after_version": 1,
+      "active_changed": false,
+      "basis": {
+        "criterion": "external",
+        "proxy_only": false,
+        "runner_quality_gates_passed": false,
+        "runner_failure_reasons": [
+          "外部盲测 readiness 方向一致性未达改善门槛。"
+        ],
+        "concordance_delta": 0.005208333333333259,
+        "spearman_delta": 0.023064281711033807,
+        "thresholds": {
+          "runner_gate": "quality_gates_passed=True 且 proxy_only=False",
+          "agent_dual_external_floor": {
+            "concordance_delta_min": 0.02,
+            "spearman_delta_min": 0.03
+          }
+        },
+        "conditions": {
+          "runner_gate_passed": false,
+          "policy_dual_external_passed": false
+        },
+        "readiness_timing_mode": "verified_timestamps",
+        "readiness_input_days": 165,
+        "max_recorded_lag_seconds": 360.0,
+        "guardrail_checks_summary": {
+          "post_mae": 0.07629868470992918,
+          "pre_mae": 0.1295981300456326,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.0,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.0,
+          "wake_jump_mae": -0.04776578712962509
+        },
+        "param_diffs_vs_active": [
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 49.35,
+            "delta": 0.35,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 53.3,
+            "delta": 0.8,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 30.5,
+            "delta": 0.6,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "promote_cli_invoked": true,
+        "promote_cli_returncode": 3,
+        "promote_cli_stderr": "personal_agent_runner 失败：shadow 报告 quality_gates_passed=False，拒绝晋级。失败原因：['外部盲测 readiness 方向一致性未达改善门槛。']",
+        "active_kept_unchanged": true
+      }
+    },
+    {
+      "step": 4,
+      "phase": "weekly_external_shadow",
+      "category": "archive",
+      "rule_id": "P-04",
+      "matched_rules": [
+        "P-04"
+      ],
+      "guide_ref": "§6.5 / §6.2 策略预注册双外部指标晋级线（agent 策略层严于 runner 下限）",
+      "decision_time": "2027-04-01T21:00:00",
+      "decision_info_cutoff": "2027-04-01",
+      "calibrated_cutoff": "2027-03-11",
+      "action": "archive_candidate_keep_active_by_policy",
+      "subject": {
+        "candidate_version": 4,
+        "report_file": "shadow_off69_v4.json",
+        "report_sha256": "f38d17784e76f0eebbbeb735b9711d07b018c7ea31af512bd8683e50088bb2be"
+      },
+      "active_before_version": 1,
+      "active_after_version": 1,
+      "active_changed": false,
+      "basis": {
+        "criterion": "external",
+        "proxy_only": false,
+        "runner_quality_gates_passed": true,
+        "runner_failure_reasons": [],
+        "concordance_delta": 0.010256410256410331,
+        "spearman_delta": 0.03931861476197562,
+        "thresholds": {
+          "runner_gate": "quality_gates_passed=True 且 proxy_only=False",
+          "agent_dual_external_floor": {
+            "concordance_delta_min": 0.02,
+            "spearman_delta_min": 0.03
+          }
+        },
+        "conditions": {
+          "runner_gate_passed": true,
+          "policy_dual_external_passed": false
+        },
+        "readiness_timing_mode": "verified_timestamps",
+        "readiness_input_days": 165,
+        "max_recorded_lag_seconds": 360.0,
+        "guardrail_checks_summary": {
+          "post_mae": -1.4020326301283426,
+          "pre_mae": -2.153876399127448,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.0,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": -0.09523809523809523,
+          "wake_jump_mae": 1.2117147489824207
+        },
+        "param_diffs_vs_active": [
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 49.35,
+            "delta": 0.35,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 53.4,
+            "delta": 0.9,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "sleep_charge_discount",
+            "old_value": 1.2,
+            "new_value": 1.15,
+            "delta": -0.05,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 30.8,
+            "delta": 0.9,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "promote_cli_invoked": false,
+        "interception_layer": "personal_agent_policy_P04",
+        "active_kept_unchanged": true
+      }
+    },
+    {
+      "step": 5,
+      "phase": "weekly_external_shadow",
+      "category": "archive",
+      "rule_id": "P-03",
+      "matched_rules": [
+        "P-03"
+      ],
+      "guide_ref": "§6.5 外部盲测/护栏门槛未过拒绝晋级；§6.2 保持旧 active",
+      "decision_time": "2027-04-08T21:00:00",
+      "decision_info_cutoff": "2027-04-08",
+      "calibrated_cutoff": "2027-03-18",
+      "action": "archive_candidate_keep_active",
+      "subject": {
+        "candidate_version": 5,
+        "report_file": "shadow_off76_v5.json",
+        "report_sha256": "8efe3f444f10a347532f1f9928cfe26fa846d0b11f29861d0fbf938a1ce9a522"
+      },
+      "active_before_version": 1,
+      "active_after_version": 1,
+      "active_changed": false,
+      "basis": {
+        "criterion": "external",
+        "proxy_only": false,
+        "runner_quality_gates_passed": false,
+        "runner_failure_reasons": [
+          "外部盲测 readiness 方向一致性未达改善门槛。"
+        ],
+        "concordance_delta": -0.03208556149732622,
+        "spearman_delta": -0.058049968766853866,
+        "thresholds": {
+          "runner_gate": "quality_gates_passed=True 且 proxy_only=False",
+          "agent_dual_external_floor": {
+            "concordance_delta_min": 0.02,
+            "spearman_delta_min": 0.03
+          }
+        },
+        "conditions": {
+          "runner_gate_passed": false,
+          "policy_dual_external_passed": false
+        },
+        "readiness_timing_mode": "verified_timestamps",
+        "readiness_input_days": 165,
+        "max_recorded_lag_seconds": 360.0,
+        "guardrail_checks_summary": {
+          "post_mae": -1.2281081897666741,
+          "pre_mae": -2.1755277709544494,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.0,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": -0.04761904761904756,
+          "wake_jump_mae": 1.1102341741935269
+        },
+        "param_diffs_vs_active": [
+          {
+            "param": "anchor_residual",
+            "old_value": -6.0,
+            "new_value": -10.0,
+            "delta": -4.0,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 48.6,
+            "delta": -0.4,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 53.5,
+            "delta": 1.0,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "sleep_charge_discount",
+            "old_value": 1.2,
+            "new_value": 1.15,
+            "delta": -0.05,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 31.2,
+            "delta": 1.3,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "promote_cli_invoked": true,
+        "promote_cli_returncode": 3,
+        "promote_cli_stderr": "personal_agent_runner 失败：shadow 报告 quality_gates_passed=False，拒绝晋级。失败原因：['外部盲测 readiness 方向一致性未达改善门槛。']",
+        "active_kept_unchanged": true
+      }
+    },
+    {
+      "step": 6,
+      "phase": "weekly_external_shadow",
+      "category": "archive",
+      "rule_id": "P-03",
+      "matched_rules": [
+        "P-03"
+      ],
+      "guide_ref": "§6.5 外部盲测/护栏门槛未过拒绝晋级；§6.2 保持旧 active",
+      "decision_time": "2027-04-15T21:00:00",
+      "decision_info_cutoff": "2027-04-15",
+      "calibrated_cutoff": "2027-03-25",
+      "action": "archive_candidate_keep_active",
+      "subject": {
+        "candidate_version": 6,
+        "report_file": "shadow_off83_v6.json",
+        "report_sha256": "341527da9274e9ff91c22dfe1e1577535594b098f076a30b4731848b0ec30cbf"
+      },
+      "active_before_version": 1,
+      "active_after_version": 1,
+      "active_changed": false,
+      "basis": {
+        "criterion": "external",
+        "proxy_only": false,
+        "runner_quality_gates_passed": false,
+        "runner_failure_reasons": [
+          "护栏指标恶化超过容忍范围。",
+          "外部盲测 readiness 方向一致性未达改善门槛。"
+        ],
+        "concordance_delta": -0.06703910614525144,
+        "spearman_delta": -0.1533118711736151,
+        "thresholds": {
+          "runner_gate": "quality_gates_passed=True 且 proxy_only=False",
+          "agent_dual_external_floor": {
+            "concordance_delta_min": 0.02,
+            "spearman_delta_min": 0.03
+          }
+        },
+        "conditions": {
+          "runner_gate_passed": false,
+          "policy_dual_external_passed": false
+        },
+        "readiness_timing_mode": "verified_timestamps",
+        "readiness_input_days": 165,
+        "max_recorded_lag_seconds": 360.0,
+        "guardrail_checks_summary": {
+          "post_mae": 0.6133928984394466,
+          "pre_mae": 0.5650457186563891,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.0,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": 0.0,
+          "wake_jump_mae": -0.5548706926990186
+        },
+        "param_diffs_vs_active": [
+          {
+            "param": "anchor_residual",
+            "old_value": -6.0,
+            "new_value": -10.0,
+            "delta": -4.0,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 47.55,
+            "delta": -1.45,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 53.9,
+            "delta": 1.4,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 31.4,
+            "delta": 1.5,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "promote_cli_invoked": true,
+        "promote_cli_returncode": 3,
+        "promote_cli_stderr": "personal_agent_runner 失败：shadow 报告 quality_gates_passed=False，拒绝晋级。失败原因：['护栏指标恶化超过容忍范围。', '外部盲测 readiness 方向一致性未达改善门槛。']",
+        "active_kept_unchanged": true
+      }
+    },
+    {
+      "step": 7,
+      "phase": "weekly_external_shadow",
+      "category": "archive",
+      "rule_id": "P-04",
+      "matched_rules": [
+        "P-04"
+      ],
+      "guide_ref": "§6.5 / §6.2 策略预注册双外部指标晋级线（agent 策略层严于 runner 下限）",
+      "decision_time": "2027-04-22T21:00:00",
+      "decision_info_cutoff": "2027-04-22",
+      "calibrated_cutoff": "2027-04-01",
+      "action": "archive_candidate_keep_active_by_policy",
+      "subject": {
+        "candidate_version": 7,
+        "report_file": "shadow_off90_v7.json",
+        "report_sha256": "3be5217c0bc025d7166d93c6f2becdc3711d3a90b246c87a06a72e42f7288c5a"
+      },
+      "active_before_version": 1,
+      "active_after_version": 1,
+      "active_changed": false,
+      "basis": {
+        "criterion": "external",
+        "proxy_only": false,
+        "runner_quality_gates_passed": true,
+        "runner_failure_reasons": [],
+        "concordance_delta": 0.02472527472527475,
+        "spearman_delta": 0.026413397540683836,
+        "thresholds": {
+          "runner_gate": "quality_gates_passed=True 且 proxy_only=False",
+          "agent_dual_external_floor": {
+            "concordance_delta_min": 0.02,
+            "spearman_delta_min": 0.03
+          }
+        },
+        "conditions": {
+          "runner_gate_passed": true,
+          "policy_dual_external_passed": false
+        },
+        "readiness_timing_mode": "verified_timestamps",
+        "readiness_input_days": 165,
+        "max_recorded_lag_seconds": 360.0,
+        "guardrail_checks_summary": {
+          "post_mae": -2.4182511713581825,
+          "pre_mae": -5.603705350254408,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": -0.047619047619047616,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": -0.4761904761904762,
+          "wake_jump_mae": 1.3896006398062966
+        },
+        "param_diffs_vs_active": [
+          {
+            "param": "anchor_residual",
+            "old_value": -6.0,
+            "new_value": -8.0,
+            "delta": -2.0,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 45.95,
+            "delta": -3.05,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 54.0,
+            "delta": 1.5,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "sleep_charge_discount",
+            "old_value": 1.2,
+            "new_value": 1.05,
+            "delta": -0.15,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 31.8,
+            "delta": 1.9,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "promote_cli_invoked": false,
+        "interception_layer": "personal_agent_policy_P04",
+        "active_kept_unchanged": true
+      }
+    },
+    {
+      "step": 8,
+      "phase": "weekly_external_shadow",
+      "category": "promote",
+      "rule_id": "P-01",
+      "matched_rules": [
+        "P-01"
+      ],
+      "guide_ref": "§6.5 外部盲测通过 + 护栏通过无豁免晋级；§7.3 单调版本切换",
+      "decision_time": "2027-04-29T21:00:00",
+      "decision_info_cutoff": "2027-04-29",
+      "calibrated_cutoff": "2027-04-08",
+      "action": "promote_candidate_to_active",
+      "subject": {
+        "candidate_version": 8,
+        "promoted_version": 9,
+        "report_file": "shadow_off97_v8.json",
+        "report_sha256": "33625959f74c228352c99c12502605642f1f8953ca6c67281bcb78155e6b295f"
+      },
+      "active_before_version": 1,
+      "active_after_version": 9,
+      "active_changed": true,
+      "basis": {
+        "criterion": "external",
+        "proxy_only": false,
+        "runner_quality_gates_passed": true,
+        "runner_failure_reasons": [],
+        "concordance_delta": 0.03157894736842104,
+        "spearman_delta": 0.059701574633212684,
+        "thresholds": {
+          "runner_gate": "quality_gates_passed=True 且 proxy_only=False",
+          "agent_dual_external_floor": {
+            "concordance_delta_min": 0.02,
+            "spearman_delta_min": 0.03
+          }
+        },
+        "conditions": {
+          "runner_gate_passed": true,
+          "policy_dual_external_passed": true
+        },
+        "readiness_timing_mode": "verified_timestamps",
+        "readiness_input_days": 165,
+        "max_recorded_lag_seconds": 360.0,
+        "guardrail_checks_summary": {
+          "post_mae": 0.3723233948380358,
+          "pre_mae": 0.4160863433148023,
+          "wake_ceiling_rate": 0.0,
+          "pre_ceiling_rate": 0.0,
+          "wake_floor_rate": 0.0,
+          "pre_floor_rate": 0.0,
+          "anchor_sat_rate": -0.09523809523809523,
+          "wake_jump_mae": -0.43860907987190645
+        },
+        "param_diffs_vs_active": [
+          {
+            "param": "anchor_residual",
+            "old_value": -6.0,
+            "new_value": -8.0,
+            "delta": -2.0,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "hrv_baseline",
+            "old_value": 49.0,
+            "new_value": 45.95,
+            "delta": -3.05,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 52.5,
+            "new_value": 54.1,
+            "delta": 1.6,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 29.9,
+            "new_value": 32.0,
+            "delta": 2.1,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "promote_cli_invoked": true,
+        "promote_cli_returncode": 0,
+        "allow_proxy_promotion_used": false,
+        "active_before_version": 1,
+        "promoted_active_version": 9,
+        "source_candidate_version": 8,
+        "embedded_previous_version": 1,
+        "registry_meta_report_sha256_matches": true,
+        "active_changed": true,
+        "curve_replay_verification": {
+          "first_replay_sleep_date": "2027-04-02",
+          "last_replay_sleep_date": "2027-04-29",
+          "replay_sleep_date_count": 28,
+          "initial_battery_b": 50.0,
+          "changed_trace_day_count": 21,
+          "max_abs_curve_delta_points": 6.262752,
+          "all_changed_days_inside_audit_replay_scope": true
+        }
+      }
+    },
+    {
+      "step": 10,
+      "phase": "prolonged_high_stress_freeze",
+      "category": "freeze",
+      "rule_id": "F-01",
+      "matched_rules": [
+        "F-01"
+      ],
+      "guide_ref": "§6.2 非冷启动 baseline_frozen 分支；§6.4 cold/frozen hold 规则；§7.3 冻结期不替换 active",
+      "decision_time": "2027-05-13T21:00:00",
+      "decision_info_cutoff": "2027-05-13",
+      "calibrated_cutoff": "2027-05-13",
+      "action": "hold_current_active_freeze_baselines_keep_previous",
+      "subject": {
+        "frozen_candidate_version": 10,
+        "held_active_version": 9,
+        "freeze_shadow_report_file": "shadow_freeze_probe_v10.json",
+        "freeze_shadow_quality_gates_passed": false
+      },
+      "active_before_version": 9,
+      "active_after_version": 9,
+      "active_changed": false,
+      "basis": {
+        "cold_start": false,
+        "baseline_frozen": true,
+        "regime_reasons": [
+          "prolonged_high_stress_14d"
+        ],
+        "quality_fields_snapshot": {
+          "baseline_frozen": true,
+          "clean_hrv_nights": 14,
+          "clean_rhr_days": 14,
+          "clean_sleep_nights": 14,
+          "clean_stress_days": 14,
+          "cold_start": false,
+          "recent_14_sleep_nights": 14,
+          "reference_source": "pre_window_plus_previous",
+          "regime_shift": true,
+          "sleep_records_n": 28,
+          "stopping_rule": "窗口按日历日切；异常日与 agent 排除日分开处理；未满足冷启动/冻结条件才估计",
+          "stress_rule": "日均测量次数 n<5 不用于标定（若序列存在则用当日序列均值）",
+          "target_uncensored_response_nights": 0,
+          "valid_sleep_nights": 28
+        },
+        "clean_sleep_nights": 14,
+        "policy_decision_reason": "hold_cold_or_frozen",
+        "params_equal_to_active": true,
+        "freeze_shadow_criterion": "external",
+        "freeze_shadow_quality_gates_passed": false,
+        "thresholds": {
+          "baseline_frozen_required": true,
+          "cold_start_must_be_false": true,
+          "policy_action_expected": "hold_cold_or_frozen"
+        },
+        "conditions": {
+          "baseline_frozen": true,
+          "non_cold": true,
+          "policy_holds_chain_prev": true,
+          "active_unchanged": true
+        }
+      }
+    },
+    {
+      "step": 11,
+      "phase": "two_window_monitoring_and_rollback",
+      "category": "rollback",
+      "rule_id": "R-03",
+      "matched_rules": [
+        "R-03"
+      ],
+      "guide_ref": "§7.3 回滚触发条件 R-03（连续 2 个 14 天窗口持续精度恶化）与单调版本回滚",
+      "decision_time": "2027-06-11T22:00:00",
+      "decision_info_cutoff": "2027-06-11",
+      "calibrated_cutoff": null,
+      "action": "rollback_active_to_embedded_previous_with_new_monotonic_version",
+      "subject": {
+        "rolled_back_from_version": 9,
+        "new_active_version": 11,
+        "restored_reference_values_from_version": 1,
+        "monitoring_windows": [
+          [
+            "2027-05-14",
+            "2027-05-28"
+          ],
+          [
+            "2027-05-28",
+            "2027-06-11"
+          ]
+        ],
+        "window_reports": [
+          "window_1_pre_rollback.json",
+          "window_2_pre_rollback.json"
+        ],
+        "evaluation_file": "r03_rollback_evaluation.json"
+      },
+      "active_before_version": 9,
+      "active_after_version": 11,
+      "active_changed": true,
+      "basis": {
+        "r03_evaluation": {
+          "kind": "r03_rollback_evaluation",
+          "schema_version": 1,
+          "runner_version": "1.1.1",
+          "rule_id": "R-03",
+          "guide_ref": "个人化标定指南 §7.3 R-03",
+          "consecutive_windows_required": 2,
+          "thresholds": {
+            "conc_drop": 0.03,
+            "sp_drop": 0.02,
+            "post_mae_rel_drop": 0.05,
+            "min_days": 14,
+            "min_pairs": 30,
+            "sign_convention": "delta = current - reference；delta 为负表示外部一致性下降"
+          },
+          "windows": [
+            {
+              "window_index": 1,
+              "start_exclusive": "2027-05-14",
+              "end_inclusive": "2027-05-28",
+              "n_days": 14,
+              "current_pairs": 60,
+              "reference_pairs": 60,
+              "current_concordance": 0.8,
+              "reference_concordance": 0.8666666666666667,
+              "current_spearman": 0.619129917914213,
+              "reference_spearman": 0.6876502250351536,
+              "concordance_delta_cur_minus_ref": -0.06666666666666665,
+              "spearman_delta_cur_minus_ref": -0.0685203071209406,
+              "current_post_mae": 3.7744828451349606,
+              "reference_post_mae": 3.9155976212045367,
+              "post_mae_relative_delta": -0.03603914133193432,
+              "coverage_ok": true,
+              "external_branch_hit": true,
+              "proxy_branch_hit": false,
+              "triggered": true
+            },
+            {
+              "window_index": 2,
+              "start_exclusive": "2027-05-28",
+              "end_inclusive": "2027-06-11",
+              "n_days": 14,
+              "current_pairs": 72,
+              "reference_pairs": 72,
+              "current_concordance": 0.5,
+              "reference_concordance": 0.7083333333333334,
+              "current_spearman": -0.0022848266397862563,
+              "reference_spearman": 0.5003770341131901,
+              "concordance_delta_cur_minus_ref": -0.20833333333333337,
+              "spearman_delta_cur_minus_ref": -0.5026618607529764,
+              "current_post_mae": 9.10372019658036,
+              "reference_post_mae": 6.017549608510677,
+              "post_mae_relative_delta": 0.5128616777342196,
+              "coverage_ok": true,
+              "external_branch_hit": true,
+              "proxy_branch_hit": true,
+              "triggered": true
+            }
+          ],
+          "triggered": true,
+          "action": "触发 R-03：执行正式回滚（生成更大的全局单调版本号切 active）"
+        },
+        "r03_triggered": true,
+        "both_windows_coverage_ok": true,
+        "both_windows_triggered": true,
+        "thresholds": {
+          "conc_drop": 0.03,
+          "sp_drop": 0.02,
+          "post_mae_rel_drop": 0.05,
+          "min_days": 14,
+          "min_pairs": 30,
+          "sign_convention": "delta = current - reference；delta 为负表示外部一致性下降"
+        },
+        "conditions": {
+          "two_windows_consecutive_non_overlapping": true,
+          "every_window_triggered": true
+        },
+        "rollback_cli_returncode": 0,
+        "restored_param_diffs_vs_pre_rollback": [
+          {
+            "param": "anchor_residual",
+            "old_value": -8.0,
+            "new_value": -6.0,
+            "delta": 2.0,
+            "old_status": "validated_update",
+            "new_status": "validated_update"
+          },
+          {
+            "param": "hrv_baseline",
+            "old_value": 45.95,
+            "new_value": 49.0,
+            "delta": 3.05,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "resting_hr",
+            "old_value": 54.1,
+            "new_value": 52.5,
+            "delta": -1.6,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          },
+          {
+            "param": "stress_baseline",
+            "old_value": 32.0,
+            "new_value": 29.9,
+            "delta": -2.1,
+            "old_status": "estimated",
+            "new_status": "estimated"
+          }
+        ],
+        "curve_restoration_proof": {
+          "fixed_now": "2027-06-11T23:59:00",
+          "rb_curve_sha256_excluding_personalization": "57d0c0d201ea3628d1b5ac2e5e4b6572667580ecd8bb905761a6c7978c562da5",
+          "restored_target_curve_sha256_excluding_personalization": "57d0c0d201ea3628d1b5ac2e5e4b6572667580ecd8bb905761a6c7978c562da5",
+          "pre_rollback_active_curve_sha256_excluding_personalization": "3a352438849eda479b7a97ce755846ba0298d9e1995d0126a801472e7d700442",
+          "rb_equals_restored_target_curve": true,
+          "rb_differs_from_pre_rollback_curve": true
+        },
+        "post_rollback_window_metrics": [
+          {
+            "window": [
+              "2027-05-14",
+              "2027-05-28"
+            ],
+            "rolled_back_concordance": 0.8666666666666667,
+            "pre_rollback_concordance": 0.8,
+            "rolled_back_spearman": 0.6876502250351536,
+            "pre_rollback_spearman": 0.619129917914213
+          },
+          {
+            "window": [
+              "2027-05-28",
+              "2027-06-11"
+            ],
+            "rolled_back_concordance": 0.7083333333333334,
+            "pre_rollback_concordance": 0.5,
+            "rolled_back_spearman": 0.5003770341131901,
+            "pre_rollback_spearman": -0.0022848266397862563
+          }
+        ]
+      }
+    }
+  ],
+  "guard_verifications": {
+    "flat_dict_injection_rejected": true,
+    "flat_dict_error": "拒绝注入扁平 dict：扁平参数表没有来源设备标记，跨设备混抄在算法层拦不住。请通过带 device_id 的 envelope 从本设备版本库注入。",
+    "cross_device_envelope_rejected_by_api": {
+      "inject_for_device": true,
+      "compute_for_device": true
+    },
+    "serve_cross_device_cli_returncode": 3,
+    "serve_cross_device_stderr": "personal_agent_runner 失败：参数集来源设备 device_id=demo-xiaomi-watch-002 与目标/绑定设备 demo-xiaomi-watch-001 不一致，拒绝跨设备混用/注入。",
+    "serve_flat_dict_cli_returncode": 3,
+    "serve_flat_dict_stderr": "personal_agent_runner 失败：拒绝注入扁平 dict：扁平参数表没有来源设备标记，跨设备混抄在算法层拦不住。请通过带 device_id 的 envelope 从本设备版本库注入。",
+    "registry_opened_with_other_device_id_rejected": true,
+    "foreign_device_version_file_injected_into_versions_dir_rejected": true,
+    "foreign_device_version_file_error": "参数版本 62 的来源 device_id='demo-xiaomi-watch-002' 与版本库绑定设备 demo-xiaomi-watch-001 不一致（或被删改），拒绝读取/注入。",
+    "cross_device_shadow_report_promote_returncode": 3,
+    "cross_device_shadow_report_promote_stderr": "personal_agent_runner 失败：shadow 报告的 device_id='demo-xiaomi-watch-002' 与目标设备 demo-xiaomi-watch-001 不一致（或缺失），拒绝跨设备串用报告。",
+    "active_unchanged_after_cross_device_attacks": true,
+    "shadow_future_slice_invariance": true,
+    "readiness_hard_boundaries": {
+      "boundary_600s_accepted": true,
+      "lag_601s_rejected": true,
+      "negative_lag_rejected": true,
+      "score_0_rejected": true,
+      "score_11_rejected": true,
+      "score_bool_rejected": true,
+      "half_timestamp_rejected": true,
+      "wake_date_mismatch_rejected": true
+    },
+    "guardrail_day_jump_threshold": {
+      "rule": "wake_jump_mae_delta <= max(2.5, 0.15 * base_wake_jump_mae)（d 为候选减基线的增量）",
+      "base_wake_jump_mae": 0.5,
+      "effective_delta_limit": 2.5,
+      "case_delta_2_4_passes": true,
+      "case_delta_3_0_blocked": true,
+      "relative_branch": {
+        "base_wake_jump_mae": 20.0,
+        "effective_delta_limit": 3.0,
+        "case_delta_2_9_passes": true,
+        "case_delta_3_1_blocked": true
+      }
+    },
+    "audit_replay_scope_matches_compute_days": true,
+    "audit_sample_and_full_highlights": {
+      "sample_only": {
+        "valid_sleep_nights_3_to_16h": 14,
+        "device_score_nights": 0,
+        "replay_sleep_date_count": 14,
+        "initial_battery_b": 50.0
+      },
+      "full_history": {
+        "valid_sleep_nights_3_to_16h": 175,
+        "device_score_nights": 161,
+        "replay_sleep_date_count": 28,
+        "initial_battery_b": 50.0
+      }
+    },
+    "walkforward_report_cannot_promote_candidate": {
+      "returncode": 3,
+      "stderr": "personal_agent_runner 失败：promote 只接受 shadow-eval 的 candidate_shadow 报告；历史 walk-forward 报告只能指导策略是否进 shadow。",
+      "active_unchanged": true
+    }
+  },
+  "default_model_compute_unaffected_by_runner_wrapper": true,
+  "saved_reports_and_envelopes": {
+    "audit_sample_only.json": "3876f5a7350d761099e242dbc7b8fec98ed038fccb0b88eeaf905501efd06564",
+    "shadow_c1_off40_proxy.json": "8edf3f61ea678ce3860383e1a2e71d0e7700597103bd5724cb7b97aabd3082f1",
+    "walkforward_to_2027-03-03.json": "103db3ca81ecfbadc99801bfe42585705ebfab1f46f52712a1abcdd6229add50",
+    "shadow_off62_v3.json": "4627b5f7658681ad37182ff6b247d0dd1fd7a12fb51eb223a1c16442eec4eccc",
+    "shadow_off69_v4.json": "f38d17784e76f0eebbbeb735b9711d07b018c7ea31af512bd8683e50088bb2be",
+    "shadow_off76_v5.json": "8efe3f444f10a347532f1f9928cfe26fa846d0b11f29861d0fbf938a1ce9a522",
+    "shadow_off83_v6.json": "341527da9274e9ff91c22dfe1e1577535594b098f076a30b4731848b0ec30cbf",
+    "shadow_off90_v7.json": "3be5217c0bc025d7166d93c6f2becdc3711d3a90b246c87a06a72e42f7288c5a",
+    "shadow_off97_v8.json": "33625959f74c228352c99c12502605642f1f8953ca6c67281bcb78155e6b295f",
+    "shadow_freeze_probe_v10.json": "dff269e1eb0204ffc9110bad534a06e8d52db2ef3f4edc5877683e754fa4c2f3",
+    "window_1_pre_rollback.json": "02c23c81390ded85b585bd4aa868dd929c350303ed02c681f99d214b19aa4762",
+    "window_2_pre_rollback.json": "005770c86b4bff28ab61cb46dbb77198d2ca4e163ae7711468b61c4d70110340",
+    "r03_rollback_evaluation.json": "a6abf6d17ce8f26e37392b3c73d40be11a5077f83e97c80589724706a456d009",
+    "window_1_after_rollback.json": "6adf0516800e8e84cecc1032a1c1c3c1560d139a1763f1d1505fa3b46edff895",
+    "window_2_after_rollback.json": "1bd1600f74f82f63a861f92abb156fa036e40bab9e56a65060b5cea474aac602",
+    "audit_full_history.json": "a9398619555d841519acf6fcd239004fa9385525dea850d2ffd81a92d884f682"
+  }
+}

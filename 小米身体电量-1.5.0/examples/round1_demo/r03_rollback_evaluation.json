@@ -1,0 +1,62 @@
+{
+  "kind": "r03_rollback_evaluation",
+  "schema_version": 1,
+  "runner_version": "1.1.1",
+  "rule_id": "R-03",
+  "guide_ref": "个人化标定指南 §7.3 R-03",
+  "consecutive_windows_required": 2,
+  "thresholds": {
+    "conc_drop": 0.03,
+    "sp_drop": 0.02,
+    "post_mae_rel_drop": 0.05,
+    "min_days": 14,
+    "min_pairs": 30,
+    "sign_convention": "delta = current - reference；delta 为负表示外部一致性下降"
+  },
+  "windows": [
+    {
+      "window_index": 1,
+      "start_exclusive": "2027-05-14",
+      "end_inclusive": "2027-05-28",
+      "n_days": 14,
+      "current_pairs": 60,
+      "reference_pairs": 60,
+      "current_concordance": 0.8,
+      "reference_concordance": 0.8666666666666667,
+      "current_spearman": 0.619129917914213,
+      "reference_spearman": 0.6876502250351536,
+      "concordance_delta_cur_minus_ref": -0.06666666666666665,
+      "spearman_delta_cur_minus_ref": -0.0685203071209406,
+      "current_post_mae": 3.7744828451349606,
+      "reference_post_mae": 3.9155976212045367,
+      "post_mae_relative_delta": -0.03603914133193432,
+      "coverage_ok": true,
+      "external_branch_hit": true,
+      "proxy_branch_hit": false,
+      "triggered": true
+    },
+    {
+      "window_index": 2,
+      "start_exclusive": "2027-05-28",
+      "end_inclusive": "2027-06-11",
+      "n_days": 14,
+      "current_pairs": 72,
+      "reference_pairs": 72,
+      "current_concordance": 0.5,
+      "reference_concordance": 0.7083333333333334,
+      "current_spearman": -0.0022848266397862563,
+      "reference_spearman": 0.5003770341131901,
+      "concordance_delta_cur_minus_ref": -0.20833333333333337,
+      "spearman_delta_cur_minus_ref": -0.5026618607529764,
+      "current_post_mae": 9.10372019658036,
+      "reference_post_mae": 6.017549608510677,
+      "post_mae_relative_delta": 0.5128616777342196,
+      "coverage_ok": true,
+      "external_branch_hit": true,
+      "proxy_branch_hit": true,
+      "triggered": true
+    }
+  ],
+  "triggered": true,
+  "action": "触发 R-03：执行正式回滚（生成更大的全局单调版本号切 active）"
+}

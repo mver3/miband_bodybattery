@@ -79,3 +79,18 @@ r = mi_battery.compute(raw)
 
 `sports / load / activity / schedule / recovery / health.steps / steps / profile` ——
 算法 `_sanitize` 直接丢弃；即使传了，输出也与不传完全一致（有测试保证）。
+
+
+## 个人参数集数据结构（v1.0）
+
+- **传给 `compute` 的 `raw` 仍是 ingest 后的白名单结构**。`age` 不在 raw 中，通过 `mi_battery.calibrate(..., age=16)` 或 `context["age"]` 传入；`profile` 会被 `_sanitize` 丢弃。
+- **`personal_params` 可接受两种形式**：
+  1. `calibrate` 返回的完整 envelope（顶层含 `schema_version="1.0"`、`source`、`algoId`、`algorithm_version="1.5.0"`、`version`、`params`）；也兼容键名 `parameters`。
+  2. 扁平 dict：`{"sleep_charge_discount": 1.1, "max_hr": 188}`，值也可写成 `{"value": 188, "version": 4, "confidence": 0.8, "tolerance": {"abs": 6, "rel": 0.04}}`。
+- **8 个参数名（固定顺序）**：`resting_hr`、`max_hr`、`hrv_baseline`（华为恒不支持）、`sleep_charge_discount`、`stress_sensitivity`、`stress_baseline`、`anchor_residual`、`anchor_gain`。别名如 `rhr`、`hr_max`、`hrmax`、`sleep_discount`、`stress_gain`、`morning_anchor_gain` 等也可用；**拼错的未知键直接报错，不静默忽略**。
+- **参数对象公共字段**：`value`（可空仅限 `resting_hr/max_hr/hrv_baseline/stress_baseline`）、`confidence∈[0,1]`、`version`（正整数）、`tolerance={"abs": 数或None, "rel": 数或None}`、`unit`、`source`、`samples`、`status`。
+- **`None` 的含义**：上述四个可空参数取 `None` 表示**不固定覆盖**，沿用模型原有动态基线/回退规则，不是“心率等于 0”。
+- **安全范围**：`resting_hr` 30–120 bpm；`max_hr` 120–230 bpm 且若与 `resting_hr` 同时非空须 `max_hr > resting_hr`；`hrv_baseline` 1–400 ms（华为忽略非空注入并告警、数值不变）；`sleep_charge_discount` 0.5–1.5；`stress_sensitivity` 0–3；`stress_baseline` 1–100；`anchor_residual` ±30 点；`anchor_gain` 0–1。拒绝布尔值、NaN、Inf。
+- **跨设备/跨版本防呆**：envelope 的 `source`、`algoId` 必须属于本仓库，`schema_version` 仅支持 `1.x`，`algorithm_version` 必须与当前 `VERSION`（`1.5.0`）一致；否则抛 `ValueError`。扁平 dict 没有来源声明，由调用方自行保证来源正确。
+- **标定 `history` 输入**：一个 raw dict、raw 快照列表（按各自 `now` 排序合并；同刻快照按内容确定性排序）、`{"windows":[...]}` / `{"history":[...]}` / `{"raw":...}` 包装。直接传云端 `entries` 或含 `health_stat` 的华为原始导出会报错提示先 ingest（华为顶层 `sleep: []` 是分期明细，不是 raw 字典）。
+- 完整口径与示例见 `docs/个人化标定指南.md`。

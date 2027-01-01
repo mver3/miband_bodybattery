@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "calibrator_version": "1.0.0",
+  "algorithm_version": "1.5.0",
+  "algoId": "xiaomi-body-battery",
+  "source": "xiaomi",
+  "version": 1,
+  "window": {
+    "start": "2026-12-31",
+    "end": "2027-01-27",
+    "window_days": 28,
+    "reference_days": 56
+  },
+  "quality": {
+    "sleep_records_n": 28,
+    "valid_sleep_nights": 28,
+    "recent_14_sleep_nights": 14,
+    "clean_sleep_nights": 25,
+    "clean_rhr_days": 25,
+    "clean_hrv_nights": 25,
+    "clean_stress_days": 25,
+    "cold_start": false,
+    "baseline_frozen": false,
+    "freeze_reasons": [],
+    "anomalous_dates": [
+      "2027-01-14",
+      "2027-01-22",
+      "2027-01-24"
+    ],
+    "excluded_dates": [],
+    "regime_shift": false,
+    "regime_reasons": [],
+    "reference_source": "pre_window",
+    "stress_rule": "日均测量次数 n<5 不用于标定（若序列存在则用当日序列均值）",
+    "stopping_rule": "窗口按日历日切；异常日与 agent 排除日分开处理；未满足冷启动/冻结条件才估计",
+    "target_censored_excluded_dates": [],
+    "target_uncensored_response_nights": 22
+  },
+  "validation": {
+    "performed": true,
+    "method": "chronological_split_full_window_causal_simulation",
+    "target": "fixed_default_anchor_observation",
+    "sleep_discount_holdout_centered_mae_prior": 13.3976,
+    "sleep_discount_holdout_centered_mae_selected": 5.095,
+    "train_nights": 16,
+    "validation_nights": 6,
+    "anchor_prior_mae": 11.4474,
+    "anchor_selected_mae": 8.1316,
+    "accepted": {
+      "sleep_charge_discount": true,
+      "stress_sensitivity": false,
+      "anchor": true
+    },
+    "replay_evaluated_nights": 28,
+    "note": "选择留出用于参数挑选，存在选择偏差；上线前仍须 agent 做外层滚动前推验证。"
+  },
+  "age": 16.0,
+  "params": {
+    "resting_hr": {
+      "value": 52.5,
+      "confidence": 0.823,
+      "version": 1,
+      "tolerance": {
+        "abs": 2.0,
+        "rel": 0.0381
+      },
+      "unit": "bpm",
+      "source": "robust_clean_median",
+      "samples": 24,
+      "status": "estimated"
+    },
+    "max_hr": {
+      "value": 150.0,
+      "confidence": 0.215,
+      "version": 1,
+      "tolerance": {
+        "abs": 23.4,
+        "rel": 0.05
+      },
+      "unit": "bpm",
+      "source": "measured_peak",
+      "samples": 6,
+      "status": "measured_low_intensity_context"
+    },
+    "hrv_baseline": {
+      "value": 49.0,
+      "confidence": 0.807,
+      "version": 1,
+      "tolerance": {
+        "abs": 5.4486,
+        "rel": 0.1112
+      },
+      "unit": "ms",
+      "source": "robust_clean_median",
+      "samples": 24,
+      "status": "estimated"
+    },
+    "sleep_charge_discount": {
+      "value": 1.2,
+      "confidence": 0.73,
+      "version": 1,
+      "tolerance": {
+        "abs": 0.0509,
+        "rel": 0.1
+      },
+      "unit": "multiplier",
+      "source": "grid_holdout",
+      "samples": 8,
+      "status": "validated_update"
+    },
+    "stress_sensitivity": {
+      "value": 1.0,
+      "confidence": 0.38,
+      "version": 1,
+      "tolerance": {
+        "abs": 0.75,
+        "rel": 0.75
+      },
+      "unit": "multiplier",
+      "source": "prior_insufficient_stress_variance",
+      "samples": 9,
+      "status": "weak_identifiability"
+    },
+    "stress_baseline": {
+      "value": 29.9,
+      "confidence": 0.775,
+      "version": 1,
+      "tolerance": {
+        "abs": 4.698,
+        "rel": null
+      },
+      "unit": "stress_points",
+      "source": "clean_stress_p35",
+      "samples": 25,
+      "status": "estimated"
+    },
+    "anchor_residual": {
+      "value": -6.0,
+      "confidence": 0.748,
+      "version": 1,
+      "tolerance": {
+        "abs": 8.4974,
+        "rel": null
+      },
+      "unit": "battery_points",
+      "source": "grid_causal_holdout",
+      "samples": 16,
+      "status": "validated_update"
+    },
+    "anchor_gain": {
+      "value": 0.55,
+      "confidence": 0.71,
+      "version": 1,
+      "tolerance": {
+        "abs": 0.0831,
+        "rel": 0.25
+      },
+      "unit": "ratio",
+      "source": "grid_causal_holdout",
+      "samples": 16,
+      "status": "validated_update"
+    }
+  },
+  "device_id": "demo-xiaomi-watch-001"
+}

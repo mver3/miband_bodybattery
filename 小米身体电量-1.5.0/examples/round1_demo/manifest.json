@@ -1,0 +1,114 @@
+{
+  "manifest_schema_version": 1,
+  "runner_version": "1.1.1",
+  "demo_schema_version": "1.0.0",
+  "platform": "xiaomi",
+  "device_id": "demo-xiaomi-watch-001",
+  "file_count": 26,
+  "files": {
+    "README.md": {
+      "sha256": "826524cbc0bfe52ef2834e3022984c7493355ab43f76ff67ab8f79f1659e2788",
+      "bytes": 5787
+    },
+    "archived_and_frozen_ledger.json": {
+      "sha256": "ed0c7b5bfe00379b04da909cdefe63a4584ff150d003308a4b767c4c2d10f588",
+      "bytes": 2083
+    },
+    "audit_full_history.json": {
+      "sha256": "a9398619555d841519acf6fcd239004fa9385525dea850d2ffd81a92d884f682",
+      "bytes": 3331
+    },
+    "audit_sample_only.json": {
+      "sha256": "3876f5a7350d761099e242dbc7b8fec98ed038fccb0b88eeaf905501efd06564",
+      "bytes": 2736
+    },
+    "audit_summary_sample.txt": {
+      "sha256": "c0f301bf9b35f7b928fb92252e9909fe68e453aac4d36203d8a8b45a43658d3a",
+      "bytes": 721
+    },
+    "blind_readiness.json": {
+      "sha256": "19fba9b5a7d9c9cabe48f5fce9a07b3198e1dbb793c2f364671157a3a40ff9b0",
+      "bytes": 19476
+    },
+    "final_active_after_rollback_params.json": {
+      "sha256": "ca579a2285287e0fe5e4fece45517f74f1ce3d4262cd4323b312a24ef93cd1a6",
+      "bytes": 8909
+    },
+    "first_personal_params.json": {
+      "sha256": "6855c5cfcf69766755001c93f43c60989ae206b48fc55b75574e3dcafc488419",
+      "bytes": 8796
+    },
+    "initial_active_params.json": {
+      "sha256": "e1605f84998e1ff607aceef899066b901f4b432fe7952188785788202c0a04d5",
+      "bytes": 4191
+    },
+    "r03_rollback_evaluation.json": {
+      "sha256": "a6abf6d17ce8f26e37392b3c73d40be11a5077f83e97c80589724706a456d009",
+      "bytes": 2090
+    },
+    "rolled_back_active_params.json": {
+      "sha256": "6855c5cfcf69766755001c93f43c60989ae206b48fc55b75574e3dcafc488419",
+      "bytes": 8796
+    },
+    "run_record.json": {
+      "sha256": "76416243408d17111288d683a768c1d61287cd02cb621dd1f6b5cd4d13df1824",
+      "bytes": 57560
+    },
+    "shadow_c1_off40_proxy.json": {
+      "sha256": "8edf3f61ea678ce3860383e1a2e71d0e7700597103bd5724cb7b97aabd3082f1",
+      "bytes": 3656
+    },
+    "shadow_freeze_probe_v10.json": {
+      "sha256": "dff269e1eb0204ffc9110bad534a06e8d52db2ef3f4edc5877683e754fa4c2f3",
+      "bytes": 5108
+    },
+    "shadow_off62_v3.json": {
+      "sha256": "4627b5f7658681ad37182ff6b247d0dd1fd7a12fb51eb223a1c16442eec4eccc",
+      "bytes": 5212
+    },
+    "shadow_off69_v4.json": {
+      "sha256": "f38d17784e76f0eebbbeb735b9711d07b018c7ea31af512bd8683e50088bb2be",
+      "bytes": 5170
+    },
+    "shadow_off76_v5.json": {
+      "sha256": "8efe3f444f10a347532f1f9928cfe26fa846d0b11f29861d0fbf938a1ce9a522",
+      "bytes": 5249
+    },
+    "shadow_off83_v6.json": {
+      "sha256": "341527da9274e9ff91c22dfe1e1577535594b098f076a30b4731848b0ec30cbf",
+      "bytes": 5278
+    },
+    "shadow_off90_v7.json": {
+      "sha256": "3be5217c0bc025d7166d93c6f2becdc3711d3a90b246c87a06a72e42f7288c5a",
+      "bytes": 5189
+    },
+    "shadow_off97_v8.json": {
+      "sha256": "33625959f74c228352c99c12502605642f1f8953ca6c67281bcb78155e6b295f",
+      "bytes": 5172
+    },
+    "synthetic_full_raw.json": {
+      "sha256": "37304e4f11a9dd2d1dc53048b36b287d29099cc56da99e47543ceb495e33d28c",
+      "bytes": 911352
+    },
+    "walkforward_to_2027-03-03.json": {
+      "sha256": "103db3ca81ecfbadc99801bfe42585705ebfab1f46f52712a1abcdd6229add50",
+      "bytes": 17361
+    },
+    "window_1_after_rollback.json": {
+      "sha256": "6adf0516800e8e84cecc1032a1c1c3c1560d139a1763f1d1505fa3b46edff895",
+      "bytes": 3088
+    },
+    "window_1_pre_rollback.json": {
+      "sha256": "02c23c81390ded85b585bd4aa868dd929c350303ed02c681f99d214b19aa4762",
+      "bytes": 3043
+    },
+    "window_2_after_rollback.json": {
+      "sha256": "1bd1600f74f82f63a861f92abb156fa036e40bab9e56a65060b5cea474aac602",
+      "bytes": 3091
+    },
+    "window_2_pre_rollback.json": {
+      "sha256": "005770c86b4bff28ab61cb46dbb77198d2ca4e163ae7711468b61c4d70110340",
+      "bytes": 3046
+    }
+  }
+}
