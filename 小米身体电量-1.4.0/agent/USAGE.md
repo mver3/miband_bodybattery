@@ -1,4 +1,4 @@
-# 使用说明（小米身体电量 1.3.0）
+# 使用说明（小米身体电量 1.4.0）
 
 ## 命令行
 
@@ -38,7 +38,7 @@ s = mi_battery.run_json(raw)               # 返回 JSON 字符串
 - 睡眠里整夜「未分期」（只有时长，`state="unknown"`）按**浅睡**计，记 `unknown_stage_min`，
   `stage_source="unknown_as_light"`；不会再被当清醒导致整夜 0 充电。
 
-## 输出要点（完整表见 `docs/小米身体电量v1.3.md`）
+## 输出要点（完整表见 `docs/小米身体电量v1.4.md`）
 
 | 字段 | 说明 |
 |---|---|
@@ -49,7 +49,7 @@ s = mi_battery.run_json(raw)               # 返回 JSON 字符串
 | `stress_equiv` | 100 − battery（等价压力分） |
 | `level.key` | `full` ≥80 / `good` ≥60 / `low` ≥40 / `depleted` <40 |
 | `drain.today_charge` / `today_discharge` | 今日已充 / 已耗点数（到 `now` 为止） |
-| `drain.anchor_delta` | 今晨锚定修正（点），上限 ±7.2（增益 0.40 × 夹取 18） |
+| `drain.anchor_delta` | 今晨锚定修正（点），上限 ±10.8（增益 0.45 × 夹取 24） |
 | `drain.exercise_excluded_min` | 今日被剔除的运动分钟 |
 | `forecast.tonight_min` / `tomorrow_wake` / `sleep_gain` | 今晚最低 / 明晨 / 睡一觉回血 |
 | `scenarios[]` | plan / more_sleep / late_bed 三个作息情景 |
@@ -63,6 +63,6 @@ s = mi_battery.run_json(raw)               # 返回 JSON 字符串
 ## 测试
 
 ```bash
-python3 -m pytest tests -q       # 72 passed
+python3 -m pytest tests -q       # 77 passed
 python3 examples/demo_mi_battery.py --steps-demo   # 步数无关演示
 ```

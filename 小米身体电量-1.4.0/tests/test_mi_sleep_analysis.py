@@ -37,7 +37,7 @@ def test_sleep_analysis_shape_and_consistency():
     # 基线不含当晚
     assert sa["baseline"]["nights"] == 13 and sa["baseline"]["window"] == 14
     # 电量计算不受分析层影响（与 1.2.x 样例一致）
-    assert r["battery"] == 47.1          # 分析层不改电量数值（1.2.x 口径锁定）
+    assert r["battery"] == 42.3          # 分析层不改电量数值（1.4.0 口径锁定）
 
 
 def test_deeper_sleep_raises_structure_score_and_insight():

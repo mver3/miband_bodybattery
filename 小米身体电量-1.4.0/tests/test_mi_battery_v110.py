@@ -108,14 +108,16 @@ def test_no_utcfromtimestamp_and_no_deprecation_warning():
 
 
 def test_anchor_gain_and_cap_calibrated():
-    assert mi_battery.ANCHOR_GAIN == 0.40
-    assert mi_battery.ANCHOR_MAX_POINTS == 18.0
+    # 1.1.0 校准到 0.40 / ±18；1.4.0 回测再校准到 0.45 / ±24（见 docs/校准报告-1.4.md）
+    assert mi_battery.ANCHOR_GAIN == 0.45
+    assert mi_battery.ANCHOR_MAX_POINTS == 24.0
     r = mi_battery.compute(mi_ingest.build_mi_raw(base_data(28)))
-    cap = mi_battery.ANCHOR_GAIN * mi_battery.ANCHOR_MAX_POINTS   # 7.2 点/天
+    cap = mi_battery.ANCHOR_GAIN * mi_battery.ANCHOR_MAX_POINTS   # 10.8 点/天
     anchors = [x["anchor"] for x in r["trend"]]
     assert anchors and any(abs(a) > 1e-6 for a in anchors)
     assert all(abs(a) <= cap + 1e-6 for a in anchors)
-    # 1.0.0 的上限是 0.35 × 12 = 4.2，新上限必须更大（能纠正更大的残差）
+    # 逐版放宽：1.0.0 4.2 → 1.1.0 7.2 → 1.4.0 10.8
+    assert abs(cap - 10.8) < 1e-9
     assert cap > 4.2 + 1e-6
 
 

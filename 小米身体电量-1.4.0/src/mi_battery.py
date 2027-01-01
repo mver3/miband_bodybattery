@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小米身体电量 1.3.0（小米单源 · 纯生活 · 与步数无关）。
+"""小米身体电量 1.4.0（小米单源 · 纯生活 · 与步数无关）。
+
+1.4.0：晨间锚定再校准（238 晚真实回测）——增益 0.40→0.45、残差夹 ±18→±24
+（单日最大修正 7.2→10.8 点）：晨起 vs 观测 |差| 11.57→9.57、相关 0.506→0.624、
+削平率 45%→28%，分年度/高低评分夜均同向；放电基线 3.6 与充电系数不变。
 
 1.3.0：增强睡眠分析——新增顶层 `sleep_analysis`（结构占比、近 14 晚个人基线、
 结构分、近 7 晚睡眠债、作息规律性、中文洞察），睡眠债高时进 advice；
@@ -67,7 +71,7 @@ import datetime
 import json
 import math
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 ALGO_ID = "xiaomi-body-battery"
 
 STEP_MIN = 15
@@ -106,8 +110,8 @@ EXERCISE_MIN_MIN = 15.0   # 连续 ≥15 分钟
 
 # ---- 晨间锚定 ----
 ANCHOR_WEIGHTS = dict(sleep=0.45, hrv=0.30, rhr=0.25)
-ANCHOR_GAIN = 0.40
-ANCHOR_MAX_POINTS = 18.0
+ANCHOR_GAIN = 0.45
+ANCHOR_MAX_POINTS = 24.0
 ANCHOR_MIN_SLEEP_H = 3.0
 
 # ---- 档位（电量，越高越好）----

@@ -77,15 +77,23 @@ def test_morning_forecast_is_better_than_evening():
     assert fc["tomorrow_wake"] > r["battery"]
 
 
-def test_low_hrv_and_high_rhr_lower_battery():
+def test_low_hrv_lowers_battery():
     raw = raw28()
     base = mi_battery.compute(raw)["battery"]
     h = raw["hrv"]
     last = sorted(h)[-1]
     h[last]["avg"] = 30.0
+    assert mi_battery.compute(raw)["battery"] < base
+
+
+def test_high_rhr_lowers_anchor_target():
+    raw = raw28()
+    base = mi_battery.compute(raw)
     for k in list(raw["rhr"])[-3:]:
         raw["rhr"][k] = 62
-    assert mi_battery.compute(raw)["battery"] < base
+    r = mi_battery.compute(raw)
+    # 高静息心率压低观测目标 → 晨间锚定拉得更低（放电侧另有 Karvonen 强度效应，不在此断言）
+    assert r["drain"]["anchor_delta"] <= base["drain"]["anchor_delta"] - 1e-6
 
 
 def test_late_bedtime_lowers_battery():

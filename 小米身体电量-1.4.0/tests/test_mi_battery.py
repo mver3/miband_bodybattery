@@ -45,7 +45,7 @@ def test_battery_semantics_and_direction_consistency():
     r = mi_battery.compute(raw28())
     assert 0 <= r["battery"] <= 100
     assert r["battery"] == r["bNow"]
-    assert r["algoId"] == "xiaomi-body-battery" and r["version"] == "1.3.0"
+    assert r["algoId"] == "xiaomi-body-battery" and r["version"] == "1.4.0"
     # 方向一致性：电量 ≈ 100 − 等价压力分（阈值 1.0 点，见文档）
     dc = r["direction_check"]
     assert dc["tolerance"] == 1.0
