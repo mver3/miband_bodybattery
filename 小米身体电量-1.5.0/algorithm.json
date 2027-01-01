@@ -2,7 +2,7 @@
   "id": "xiaomi-body-battery",
   "name": "身体电量（小米单源 · 生活）",
   "nameEn": "Body Battery (Xiaomi-only, Life)",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "suite": "PacePulse 身体电量合集 2.3.0",
   "source": "xiaomi",
   "sourceLabel": "小米单源",
@@ -64,7 +64,7 @@
   },
   "tests": {
     "command": "python3 -m pytest tests -q",
-    "count": 77,
+    "count": 80,
     "files": {
       "tests/test_mi_battery.py": 19,
       "tests/test_mi_battery_migrated.py": 16,
@@ -72,7 +72,8 @@
       "tests/test_mi_battery_v110.py": 9,
       "tests/test_mi_battery_v120.py": 11,
       "tests/test_mi_sleep_analysis.py": 8,
-      "tests/test_mi_battery_v140.py": 4
+      "tests/test_mi_battery_v140.py": 4,
+      "tests/test_mi_battery_v150.py": 3
     }
   },
   "runtime": {
@@ -81,7 +82,7 @@
     "stdlibOnly": true
   },
   "docs": [
-    "docs/小米身体电量v1.4.md",
+    "docs/小米身体电量v1.5.md",
     "docs/校准报告-1.4.md",
     "docs/CHANGELOG.md",
     "docs/回测报告-小米身体电量1.1.md",

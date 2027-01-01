@@ -1,15 +1,15 @@
-# 对话示例（数值来自合成 28 天样例 2026-12-30 20:00，1.4.0 复算）
+# 对话示例（场景 1 = 随包 `examples/sample_raw.json` 的真实输出，14 天合成样例 now=2026-12-30 20:00，1.5.0 复算；其余场景为独立合成数据）
 
 ## 例 1 · 日常晚间问「我现在状态怎么样」
 
 用户：我最近总感觉下午没劲，现在还剩多少电？
 
-返回：`battery=44.6` `bWakeToday=87.8` `drain={today_charge:58.5, today_discharge:44.0, anchor_delta:-9.8, exercise_excluded_min:0}` `forecast={tonight_min:34.1, tomorrow_wake:100.0, sleep_gain:65.9}` `level={key:"low", label:"偏低"}` `drivers[0]=清醒太久` `advice[0]="已经清醒 13.2 小时…"`
+返回：`battery=44.3` `bWakeToday=88.7` `drain={today_charge:57.9, today_discharge:45.2, anchor_delta:-10.5, exercise_excluded_min:0}` `forecast={tonight_min:33.5, tomorrow_wake:99.5, sleep_gain:66.0}` `level={key:"low", label:"偏低"}` `drivers[0]=清醒太久` `advice[0]="已经清醒 13.2 小时…"`
 
 回复（4 段）：
-> 现在电量 **45/100（偏低）**。
-> 今晨醒来是 88，白天充了 59 点、耗了 44 点；主因是已经清醒 13.2 小时，电量自然往下走。
-> 今晚睡前最低约 34，按平时 23:10 睡，明早大约回到 100。
+> 现在电量 **44/100（偏低）**。
+> 今晨醒来是 89，白天充了 58 点、耗了 45 点；主因是已经清醒 13.2 小时，电量自然往下走。
+> 今晚睡前最低约 34，按平时 23:10 睡，明早大约回到 99。
 > 傍晚找 20 分钟闭眼歇一下，别把剩下的电一次耗光。
 
 ## 例 2 · 高压工作日

@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """小米身体电量 1.4.0（小米单源 · 纯生活 · 与步数无关）。
 
+1.5.0：跨设备口径字段 `caliber`（scope/exercise_handling/sleep_charge_scale/anchor/
+cross_device_hint）——明确「不同设备读数不可直接对比、双源以一侧为准」；
+电量计算不变（锚定 0.45/±24、放电 3.6、充电 14/8/8 与 1.4.0 一致）。
 1.4.0：晨间锚定再校准（238 晚真实回测）——增益 0.40→0.45、残差夹 ±18→±24
 （单日最大修正 7.2→10.8 点）：晨起 vs 观测 |差| 11.57→9.57、相关 0.506→0.624、
 削平率 45%→28%，分年度/高低评分夜均同向；放电基线 3.6 与充电系数不变。
@@ -71,7 +74,7 @@ import datetime
 import json
 import math
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 ALGO_ID = "xiaomi-body-battery"
 
 STEP_MIN = 15
@@ -953,6 +956,17 @@ def compute(raw, now=None):
     drivers, advice = _drivers_and_advice(work, sleep, days, today_row, components,
                                           hi_last, forecast, now, battery_now)
 
+    # ---- 跨设备口径（1.5.0）：不同设备的读数不可直接对比，给使用者一句明话 ----
+    caliber = dict(
+        scope="single-device",
+        exercise_handling="minute_hr_exclusion",
+        discharge_baseline_pts_per_h=BASE_RATE,
+        sleep_charge_scale=1.0,
+        anchor="gain 0.45 / residual clamp ±24 (≤10.8 pts/day)",
+        cross_device_hint="不同设备的电量口径不同（充电标尺/运动处理/评分标尺都不同），"
+                          "跨设备直接对比没有意义；双源场景建议以一侧为准、另一侧仅作参考。",
+    )
+
     # ---- 睡眠分析（1.3.0）：结构 / 基线 / 结构分 / 睡眠债 / 规律性 / 洞察 ----
     sleep_analysis = _sleep_analysis(sleep, days, rec_last)
     if sleep_analysis.get("available"):
@@ -1001,6 +1015,7 @@ def compute(raw, now=None):
         drivers=drivers,
         advice=advice,
         sleep_analysis=sleep_analysis,
+        caliber=caliber,
         explain=_explain(battery_now, level, today_row, forecast, drain),
         summary=summary,
         notes=[

@@ -14,7 +14,7 @@ from mi_fixtures import base_data  # noqa: E402
 
 
 def test_version_and_anchor_constants():
-    assert mi_battery.VERSION == "1.4.0"
+    assert mi_battery.VERSION == "1.5.0"
     assert mi_battery.ANCHOR_GAIN == 0.45
     assert mi_battery.ANCHOR_MAX_POINTS == 24.0
     assert abs(mi_battery.ANCHOR_GAIN * mi_battery.ANCHOR_MAX_POINTS - 10.8) < 1e-9
