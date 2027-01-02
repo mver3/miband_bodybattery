@@ -1,0 +1,103 @@
+{
+  "id": "xiaomi-body-battery",
+  "name": "身体电量（小米单源 · 生活）",
+  "nameEn": "Body Battery (Xiaomi-only, Life)",
+  "version": "1.5.1",
+  "suite": "PacePulse 身体电量合集 2.3.0",
+  "source": "xiaomi",
+  "sourceLabel": "小米单源",
+  "scenario": "纯生活：全天只戴小米手环，不记录训练；与步数无关",
+  "audience": "全天只使用小米手环的用户",
+  "kernel": {
+    "model": "life-battery 1.2",
+    "standalone": true,
+    "training": false,
+    "steps": false,
+    "sleepStageCharge": true,
+    "exerciseExcluded": true,
+    "morningAnchor": true,
+    "hrvColdStart": "history_short (±25%)"
+  },
+  "entry": {
+    "cli": "python3 run.py --input raw.json --pretty",
+    "python": "mi_battery.compute(raw)",
+    "json": "mi_battery.run_json(raw_json)",
+    "ingest": "mi_ingest.build_mi_raw(data)  (v2.2.1, whitelist)",
+    "module": "src/mi_battery.py"
+  },
+  "inputs": {
+    "whitelist": [
+      "now",
+      "sleep",
+      "hrv",
+      "rhr",
+      "ahr",
+      "hr_series",
+      "stress_series",
+      "stress_daily",
+      "derived"
+    ],
+    "required": [
+      "now",
+      "sleep"
+    ],
+    "ignored": [
+      "sports",
+      "load",
+      "activity",
+      "schedule",
+      "recovery",
+      "steps",
+      "profile"
+    ]
+  },
+  "outputs": {
+    "main": "battery (0-100, higher = more energy)",
+    "direction": "stress_equiv = 100 - battery; |battery + stress_equiv - 100| <= 1.0",
+    "forecast": [
+      "tonight_min",
+      "tomorrow_wake",
+      "sleep_gain",
+      "scenarios"
+    ],
+    "confidence": "level/score + hrv_baseline{source,days,band_pct} + warnings"
+  },
+  "tests": {
+    "command": "python3 -m pytest tests -q",
+    "count": 88,
+    "files": {
+      "tests/test_mi_battery.py": 19,
+      "tests/test_mi_battery_migrated.py": 16,
+      "tests/test_mi_battery_v110.py": 9,
+      "tests/test_mi_battery_v120.py": 11,
+      "tests/test_mi_battery_v140.py": 4,
+      "tests/test_mi_battery_v150.py": 3,
+      "tests/test_mi_battery_v151_rem_guard.py": 8,
+      "tests/test_mi_ingest.py": 10,
+      "tests/test_mi_sleep_analysis.py": 8
+    }
+  },
+  "runtime": {
+    "python": ">=3.9",
+    "dependencies": [],
+    "stdlibOnly": true
+  },
+  "docs": [
+    "docs/小米身体电量v1.5.md",
+    "docs/校准报告-1.4.md",
+    "docs/CHANGELOG.md",
+    "docs/回测报告-小米身体电量1.1.md",
+    "docs/优化报告-1.2.md",
+    "docs/身体电量选型.md",
+    "agent/USAGE.md",
+    "agent/REPORTING.md",
+    "agent/EXAMPLES.md",
+    "agent/DATA.md",
+    "docs/睡眠分析.md"
+  ],
+  "backtest": {
+    "dir": "backtest",
+    "command": "python3 backtest/run_backtest.py --export <小米导出目录>",
+    "note": "脚本随包，数据不入包"
+  }
+}

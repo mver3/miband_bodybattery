@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050607">
+<meta name="theme-color" content="#04080a">
 <meta name="color-scheme" content="dark">
 <title>小米身体电量</title>
+<meta name="description" content="小米身体电量仪表盘：当前电量、24 小时曲线、睡眠充电明细、HRV 相对基线、明早预测与 7 天趋势。">
 <style>
 :root{
   --bg:#050607;
@@ -299,6 +300,325 @@ body{
   .forecast-big span{font-size:37px}
   .sleep-fact b{font-size:14px}
 }
+
+/* ======================================================================
+   v2 polish · 统一视觉 / 重点层级 / 移动端竖屏适配（追加覆盖，不改原有语义）
+   ====================================================================== */
+:root{
+  --bg:#04080a;
+  --panel:#0a1014;
+  --panel-hi:rgba(255,255,255,.035);
+  --line:rgba(151,181,171,.105);
+  --line-strong:rgba(151,181,171,.185);
+  --text:#eff5f1;
+  --muted:#8f9d98;
+  --dim:#5f6c69;
+  --lime:#c9f75a;
+  --cyan:#53dceb;
+  --amber:#ffb454;
+  --violet:#8b7cff;
+  --teal:#2dd4bf;
+  --r-xl:22px;
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 20px 44px -28px rgba(0,0,0,.65);
+}
+html{background:var(--bg)}
+body{
+  background:
+    radial-gradient(760px 480px at 10% -10%, rgba(201,247,90,.07), transparent 62%),
+    radial-gradient(720px 460px at 98% 2%, rgba(83,220,235,.06), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-tap-highlight-color:transparent;
+}
+::selection{background:rgba(201,247,90,.26);color:#fff}
+:focus-visible{outline:2px solid rgba(201,247,90,.55);outline-offset:2px}
+.wrap{max-width:1080px;padding:22px 20px 46px}
+
+/* topbar */
+.topbar{align-items:center;padding:2px 2px 18px}
+.brand-name{display:inline-flex;align-items:center;gap:9px;font-size:16.5px}
+.brand-name::before{
+  content:"";width:11px;height:11px;border-radius:4px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--lime),var(--cyan));
+  box-shadow:0 0 14px rgba(201,247,90,.4);
+}
+.brand-sub{margin-top:7px;padding-left:20px}
+
+/* panels */
+.panel{
+  border-radius:var(--r-xl);border-color:var(--line);box-shadow:var(--card-shadow);
+  padding:22px;
+  background:linear-gradient(180deg,var(--panel-hi),rgba(255,255,255,0) 130px),var(--panel);
+}
+.eyebrow{color:#7d8c88;letter-spacing:.16em}
+.eyebrow::before{
+  content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--cyan);margin-right:7px;vertical-align:1px;
+  box-shadow:0 0 10px rgba(83,220,235,.55);
+}
+.panel-head h2{margin-top:6px;font-size:16px}
+.panel-sub{color:#66746f}
+.chip{padding:4px 10px}
+
+/* hero：等级色柔光铺底 + 数字层次 */
+.hero{
+  gap:30px;padding:30px 32px;border-radius:var(--r-xl);
+  background:
+    radial-gradient(560px 300px at 4% 18%, var(--level-soft), transparent 70%),
+    linear-gradient(180deg,var(--panel-hi),rgba(255,255,255,0) 140px),
+    var(--panel);
+}
+.gauge{width:180px;height:180px}
+.gauge svg{width:180px;height:180px;filter:drop-shadow(0 0 12px var(--level-border))}
+.gauge-track{stroke:rgba(255,255,255,.065)}
+.gauge-value{font-size:52px}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .gauge-value{
+    background:linear-gradient(180deg,#ffffff 18%,#c9dcd3);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+}
+.level-badge{padding:4px 13px;margin-top:13px}
+.gauge-caption{letter-spacing:.14em}
+.hero-kicker{margin-bottom:10px}
+.hero-note{margin:0 0 16px;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.hero-note b{font-family:var(--mono);font-weight:600;color:#e9f3ec;font-variant-numeric:tabular-nums}
+
+.stat-grid{
+  gap:10px;border:0;border-radius:0;overflow:visible;background:none;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.stat{
+  position:relative;border:1px solid var(--line);border-radius:13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.006));
+  padding:12px 13px 12px;
+}
+.stat::before{
+  content:"";position:absolute;left:13px;top:-1px;width:20px;height:2px;
+  border-radius:0 0 3px 3px;background:rgba(255,255,255,.24);
+}
+.stat:nth-child(1)::before{background:var(--lime)}
+.stat:nth-child(2)::before{background:var(--cyan)}
+.stat:nth-child(3)::before{background:var(--amber)}
+.stat:nth-child(4)::before{background:rgba(255,255,255,.3)}
+.stat-label{margin-bottom:7px}
+.stat-value{font-size:21px}
+
+/* charts */
+.chart-panel{padding-bottom:16px}
+.chart-panel .legend{color:#93a19c}
+.chart-wrap svg{outline:none}
+@media (hover:hover) and (pointer:fine){
+  .chart-wrap svg{cursor:crosshair}
+  .panel{transition:border-color .22s ease}
+  .panel:hover{border-color:var(--line-strong)}
+  .stat,.sleep-fact,.analysis-tile{transition:border-color .2s ease,background .2s ease}
+  .stat:hover,.sleep-fact:hover{border-color:var(--line-strong)}
+}
+.chart-hint{
+  display:block;margin:10px 4px 0;font-size:10.5px;line-height:1.4;color:var(--dim);
+  letter-spacing:.02em;
+}
+.chart-hint .h-coarse{display:none}
+@media (hover:none){
+  .chart-hint .h-fine{display:none}
+  .chart-hint .h-coarse{display:inline}
+}
+
+.tooltip{
+  border-radius:12px;max-width:min(230px,calc(100vw - 44px));
+  background:rgba(12,18,22,.93);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 18px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+  will-change:transform;transition:opacity .13s ease;
+}
+.tip-value{font-size:23px}
+.tip-row{line-height:1.6}
+
+/* sleep */
+.sleep-facts{
+  gap:8px;border:0;border-radius:0;overflow:visible;background:none;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.sleep-fact{
+  border:1px solid var(--line);border-radius:11px;
+  background:rgba(255,255,255,.022);padding:10px 12px 11px;
+}
+.stage-composition{height:11px;margin:17px 0 9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.stage-points{font-size:15px}
+.analysis-tile{border-radius:12px;background:rgba(255,255,255,.025)}
+
+/* forecast */
+.forecast-big span{font-size:50px}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .forecast-big span{
+    background:linear-gradient(180deg,#f3ffd9 10%,var(--lime) 90%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+}
+.scenario-list{gap:11px}
+.scenario-top b{font-size:12.5px}
+
+/* footer */
+.footer{margin-top:26px;color:#5d6966}
+
+/* reveal 层次（极短延迟，首屏完成后不拖沓） */
+.hero.reveal{animation-delay:.02s}
+.chart-panel.reveal{animation-delay:.05s}
+.bento .panel.reveal:nth-child(1){animation-delay:.07s}
+.bento .panel.reveal:nth-child(2){animation-delay:.09s}
+.bento .panel.reveal:nth-child(3){animation-delay:.11s}
+.trend-panel.reveal{animation-delay:.13s}
+
+/* ---------- 响应式（重新声明，保证追加规则后小屏仍正确）---------- */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:18px;padding:24px 22px}
+  .gauge{width:168px;height:168px}
+  .gauge svg{width:168px;height:168px}
+  .bento{grid-template-columns:1fr}
+  .forecast-grid{grid-template-columns:1fr;gap:16px}
+  .scenario-list{padding-left:0;border-left:none;border-top:1px solid var(--line);padding-top:14px}
+}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 32px}
+  .panel{padding:16px;border-radius:18px}
+  .hero{padding:20px 16px 18px;margin-top:12px;border-radius:20px}
+  .topbar{padding-bottom:12px;gap:8px}
+  .brand-name{font-size:15px}
+  .brand-sub{padding-left:20px}
+  .top-meta{font-size:10px;white-space:normal;text-align:left}
+  .gauge{width:158px;height:158px}
+  .gauge svg{width:158px;height:158px}
+  .gauge-value{font-size:44px}
+  .hero-note{font-size:12px;margin-bottom:14px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:10px 11px}
+  .stat::before{left:11px;width:18px}
+  .stat-value{font-size:19px}
+  .panel-head h2{font-size:15px}
+  .chart-panel{padding:16px 12px 12px}
+  .chart-panel .panel-head{padding:0 4px}
+  .legend{gap:4px 10px;font-size:10.5px}
+  .sleep-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sleep-fact{padding:9px 11px 10px}
+  .analysis-grid{grid-template-columns:1fr}
+  .forecast-big span{font-size:40px}
+  .bento{gap:12px}
+  .stage-points{font-size:14.5px}
+  .footer{padding-top:14px}
+}
+@media (max-width:380px){
+  .gauge{width:146px;height:146px}
+  .gauge svg{width:146px;height:146px}
+  .gauge-value{font-size:40px}
+  .stat-label{font-size:10px}
+  .stat-value{font-size:18px}
+  .forecast-big span{font-size:37px}
+  .sleep-fact b{font-size:14px}
+}
+
+/* ---------- v2.1 内容层：今日解读 / 趋势聚合 / 口径注释 ---------- */
+.insight-panel{margin-top:14px;padding-bottom:18px}
+.insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.insight{
+  position:relative;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.006));
+  padding:13px 15px 14px;
+}
+.insight::before{
+  content:"";position:absolute;left:15px;top:-1px;width:20px;height:2px;
+  border-radius:0 0 3px 3px;background:rgba(255,255,255,.25);
+}
+.insight[data-slot="sleep"]::before{background:var(--violet)}
+.insight[data-slot="day"]::before{background:var(--amber)}
+.insight[data-slot="tonight"]::before{background:var(--cyan)}
+.insight[data-slot="hrv"]::before{background:var(--lime)}
+.insight-k{font-size:10.5px;letter-spacing:.12em;color:var(--dim)}
+.insight-v{
+  display:flex;align-items:baseline;gap:6px;margin:7px 0 5px;
+  font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:-.02em;
+  color:#f3f9f4;font-variant-numeric:tabular-nums;line-height:1.1;
+}
+.insight-v small{font-family:var(--sans);font-size:10px;font-weight:400;color:var(--muted);letter-spacing:0}
+.insight-t{margin:0;font-size:11.5px;line-height:1.66;color:var(--muted)}
+.insight-t b{font-family:var(--mono);font-weight:600;color:#e6efe9}
+
+.trend-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+}
+.tstat{border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);padding:9px 11px}
+.tstat span{display:block;font-size:10px;color:var(--muted);margin-bottom:4px;white-space:nowrap}
+.tstat b{font-family:var(--mono);font-size:14px;font-weight:600;color:#eaf2ed;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tstat b small{font-size:9.5px;color:var(--dim);font-weight:400;margin-left:2px}
+
+.panel-note{
+  margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);
+  font-size:11px;line-height:1.66;color:var(--dim);
+}
+.panel-note b{font-family:var(--mono);color:#c3cfca;font-weight:500}
+
+.wake-label{fill:#8fa19b;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em}
+
+details.explain{
+  margin-top:14px;border:1px solid var(--line);border-radius:16px;
+  background:rgba(255,255,255,.015);overflow:hidden;
+}
+details.explain summary{
+  list-style:none;cursor:pointer;padding:13px 16px;font-size:12px;color:var(--muted);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+details.explain summary::-webkit-details-marker{display:none}
+details.explain summary::after{content:"＋";font-family:var(--mono);color:var(--dim);font-size:13px}
+details.explain[open] summary::after{content:"－"}
+details.explain summary:hover{color:#c9d5d0}
+.explain-body{padding:0 16px 14px}
+.explain-body ul{margin:0;padding-left:16px;display:grid;gap:7px}
+.explain-body li{font-size:11.5px;line-height:1.7;color:var(--muted)}
+.explain-body b{color:#dfe8e3;font-weight:600}
+
+@media (max-width:640px){
+  .insight-grid{grid-template-columns:1fr}
+  .insight-v{font-size:20px}
+  .trend-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  details.explain summary{padding:12px 14px}
+  .explain-body{padding:0 14px 12px}
+}
+
+/* ---------- v2.2 七日视角 ---------- */
+.seven-summary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  margin-top:12px;
+}
+.seven-summary .sstat{
+  border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);
+  padding:9px 11px;
+}
+.seven-summary .sstat span{display:block;font-size:10px;color:var(--muted);margin-bottom:4px;white-space:nowrap}
+.seven-summary .sstat b{
+  font-family:var(--mono);font-size:14px;font-weight:600;color:#eaf2ed;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#sevenWrap{position:relative}
+#sevenChart{display:block;width:100%;outline:none}
+#sevenChart .bar-wake{transition:opacity .18s ease}
+#sevenChart .bar-low{transition:opacity .18s ease}
+#sevenChart .day-group{cursor:default}
+#sevenChart .day-group:hover .bar-wake,
+#sevenChart .day-group:hover .bar-low{opacity:.82}
+#sevenChart text{font-family:var(--mono)}
+#sevenChart .bar-val{font-size:9.5px;fill:#dfe8e3}
+#sevenChart .bar-val.low-val{fill:#8fa19b}
+#sevenChart .day-lab{font-size:10px;fill:#8f9d98}
+#sevenChart .gap-line{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:'3 4'}
+@media (max-width:640px){
+  .seven-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .seven-summary .sstat{padding:8px 9px}
+  #sevenChart .bar-val{font-size:8.5px}
+}
 </style>
 </head>
 <body>
@@ -335,6 +655,7 @@ body{
         <div class="eyebrow">当前读数</div>
         <div class="time" id="heroTime">—</div>
       </div>
+      <p class="hero-note" id="heroNote" hidden></p>
       <div class="stat-grid">
         <div class="stat"><span class="stat-label">今晨醒来</span><span class="stat-value" id="statWake">—</span></div>
         <div class="stat"><span class="stat-label">今日已充</span><span class="stat-value" id="statCharge">—</span></div>
@@ -359,6 +680,18 @@ body{
       <svg id="intradayChart" role="img" tabindex="0" aria-label="最近 24 小时身体电量曲线，可双指缩放、拖动查看每个数据点"></svg>
       <div class="tooltip" id="intradayTip"></div>
     </div>
+    <div class="chart-hint" id="intradayHint"><span class="h-fine">悬停查看数值 · ⌘/Ctrl+滚轮缩放 · 双击复位</span><span class="h-coarse">单指拖动沿线查看 · 双指缩放 · 双击复位</span></div>
+  </section>
+
+  <section class="panel insight-panel reveal" id="insightPanel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">READOUT</div>
+        <h2>今日解读</h2>
+        <div class="panel-sub" id="insightSub">—</div>
+      </div>
+    </div>
+    <div class="insight-grid" id="insightGrid"></div>
   </section>
 
   <div class="bento">
@@ -398,6 +731,7 @@ body{
           <small id="awakePct">—</small>
         </div>
       </div>
+      <p class="panel-note" id="sleepNote" hidden></p>
     </section>
 
     <section class="panel hrv-panel reveal">
@@ -446,6 +780,7 @@ body{
         </div>
         <div class="scenario-list" id="scenarioList"></div>
       </div>
+      <p class="panel-note" id="forecastNote" hidden></p>
     </section>
   </div>
 
@@ -466,7 +801,42 @@ body{
       <svg id="trendChart" role="img" tabindex="0" aria-label="最近多天身体电量趋势，可点按或拖动查看每天明细"></svg>
       <div class="tooltip" id="trendTip"></div>
     </div>
+    <div class="chart-hint" id="trendHint">悬停或点按、拖动查看每天明细</div>
+    <div class="trend-stats" id="trendStats"></div>
   </section>
+
+  <section class="panel chart-panel reveal" id="sevenDayPanel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">MORNING &amp; LOW</div>
+        <h2>7 日视角 · 晨间 vs 夜间最低</h2>
+        <div class="panel-sub" id="sevenSub">—</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot wake"></i>晨间电量</span>
+        <span><i class="dot low"></i>夜间最低</span>
+      </div>
+    </div>
+    <div class="chart-wrap" id="sevenWrap">
+      <svg id="sevenChart" role="img" tabindex="0" aria-label="近 7 天每日晨间电量与夜间最低电量对比，条形图"></svg>
+    </div>
+    <div class="seven-summary" id="sevenSummary"></div>
+    <div class="chart-hint">数据来自页面内嵌 JSON（result.trend）；接入新数据时调用 <code>renderSevenDay(data)</code> 即可重绘</div>
+  </section>
+
+  <details class="explain reveal">
+    <summary>这些数字怎么算的</summary>
+    <div class="explain-body">
+      <ul>
+        <li><b>电量 0–100</b>：越高越有电。纯生活口径——不读取步数，只看睡眠、心率、HRV 与压力；页面为合成样例数据。</li>
+        <li><b>睡眠回充</b>：深睡 14 点/小时，浅睡与 REM 8 点/小时，午睡 7 点/小时；电量到 100 封顶，多出的回充不叠加。</li>
+        <li><b>清醒放电</b>：基线 3.6 点/小时 × 心率强度 × 压力 × HRV 乘子。压力高于个人基线每 1 分 +1%（上限 1.6 倍）、低于基线每 1 分 −0.6%（下限 0.85 倍）；HRV 每偏离基线 10% 修正放电 2.5%（乘子限幅 0.78–1.12）；识别为运动的时段（连续 ≥15 分钟、≥65% 心率储备）不计生活放电。</li>
+        <li><b>晨间锚定</b>：醒来时按睡眠评分 0.45、HRV 0.30、静息心率 0.25 加权得到观测目标，把电量往目标拉一次：残差夹 ±24 点、增益 0.45。</li>
+        <li><b>今晚预测</b>：按近 14 晚中位入睡时刻与典型睡眠回充，推演「按平时 / 多睡 1 小时 / 晚睡 1 小时」三种情景。</li>
+        <li><b>HRV 基线</b>：个人近 14 晚中位；±15% 为平稳带，带内视为无偏离。</li>
+      </ul>
+    </div>
+  </details>
 
   <footer class="footer">
     <div class="foot-meta">
@@ -548,6 +918,7 @@ body{
     { el: $('compRem'), pct: sa.rem_pct }
   ];
   var maxStagePoints = Math.max.apply(null, D.stage_charge.map(function (s) { return s.points; }));
+  var stageTotalPts = D.stage_charge.reduce(function (t, s) { return t + Number(s.points || 0); }, 0);
   var stageList = $('stageList');
   var barsToAnimate = [];
   D.stage_charge.forEach(function (s) {
@@ -587,8 +958,11 @@ body{
     m1.textContent = f1(s.minutes) + ' 分钟';
     var m2 = document.createElement('span');
     m2.textContent = (Number.isInteger(s.rate_per_hour) ? s.rate_per_hour : f1(s.rate_per_hour)) + ' 点/小时';
+    var m3 = document.createElement('span');
+    m3.textContent = '占回充 ' + (stageTotalPts > 0 ? Math.round(s.points / stageTotalPts * 100) : 0) + '%';
     meta.appendChild(m1);
     meta.appendChild(m2);
+    meta.appendChild(m3);
     row.appendChild(head);
     row.appendChild(bar);
     row.appendChild(meta);
@@ -656,6 +1030,21 @@ body{
   setText('sleepGain', f1(fc.sleep_gain));
   setText('forecastEnd', f1(fc.bEndToday));
   setText('bedtime', raw(fc.typical_bedtime));
+  var heroNoteEl = $('heroNote');
+  if (heroNoteEl) {
+    var noteParts = [];
+    if (fc.tonight_min !== null && fc.tonight_min !== undefined) {
+      noteParts.push('今晚睡前最低约 <b>' + esc(f1(fc.tonight_min)) + '</b>');
+    }
+    if (fc.tomorrow_wake !== null && fc.tomorrow_wake !== undefined) {
+      noteParts.push('按平时' + (fc.typical_bedtime ? ' <b>' + esc(raw(fc.typical_bedtime)) + '</b> ' : '') +
+        '入睡，明早约回到 <b>' + esc(f1(fc.tomorrow_wake)) + '</b>');
+    }
+    if (noteParts.length) {
+      heroNoteEl.innerHTML = noteParts.join('，') + '。';
+      heroNoteEl.hidden = false;
+    }
+  }
   var scenarioList = $('scenarioList');
   var scenarioBars = [];
   (R.scenarios || []).forEach(function (s) {
@@ -706,6 +1095,126 @@ body{
   }
   if (trend.length <= 1) $('trendPanel').hidden = true;
 
+  /* ---------------- 内容层：今日解读 / 趋势聚合 / 口径注释 ---------------- */
+  var sumOf = function (arr) {
+    return arr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+  };
+  var meanOf = function (arr) {
+    var v = arr.filter(function (x) {
+      return x !== null && x !== undefined && x !== '' && !isNaN(Number(x));
+    }).map(Number);
+    return v.length ? sumOf(v) / v.length : null;
+  };
+  var hmToMin = function (t) {
+    var p = String(t).split(':');
+    return Number(p[0]) * 60 + Number(p[1]);
+  };
+  var stageMap = {};
+  (D.stage_charge || []).forEach(function (x) { stageMap[x.key] = x; });
+  var stagePt = function (k) {
+    return (stageMap[k] && stageMap[k].points !== undefined) ? f1(stageMap[k].points) : '—';
+  };
+  var wakeHM = sw.end.slice(11, 16);
+  var nowHM = R.now.slice(11, 16);
+  var awakeH = (hmToMin(nowHM) - hmToMin(wakeHM)) / 60;
+  if (awakeH < 0) awakeH += 24;
+  var dischargeRate = awakeH > 0 && R.drain.today_discharge !== null
+    ? Number(R.drain.today_discharge) / awakeH : null;
+  var fromWake = Number(R.battery) - Number(R.bWakeToday);
+
+  var ig = $('insightGrid');
+  if (ig) {
+    var deltaV = (hv.delta_pct === null || hv.delta_pct === undefined) ? null : Number(hv.delta_pct);
+    var hrvState = deltaV === null ? '缺少 HRV 基线，不做修正'
+      : (deltaV > 0 ? '高于个人基线，放电速度减缓' : (deltaV < 0 ? '低于个人基线，放电速度加快' : '与个人基线持平，放电不修正'));
+    var wakeVals = trend.map(function (r) { return r.wake; });
+    var sleepVals = trend.map(function (r) { return r.sleep_h; });
+    var awakeMin = meanOf(wakeVals), sleepMed = meanOf(sleepVals);
+    var wMin = Math.min.apply(null, wakeVals.filter(function (v) { return v !== null && v !== undefined; }).map(Number));
+    var wMax = Math.max.apply(null, wakeVals.filter(function (v) { return v !== null && v !== undefined; }).map(Number));
+    var ins = [
+      {
+        slot: 'sleep', k: '睡眠回充', v: '+' + f1(stageTotalPts), u: '点（理论）',
+        t: esc(sw.start.slice(11, 16)) + '–' + esc(wakeHM) + ' 睡了 <b>' + f1(sa.asleep_hours) +
+           '</b> 小时，深睡 <b>' + f1(sa.deep_pct) + '%</b>、浅睡+REM <b>' + f1(sa.light_rem_pct) +
+           '%</b>；按分期理论回充：深睡 <b>' + stagePt('deep') + '</b> · 浅睡 <b>' + stagePt('light') +
+           '</b> · REM <b>' + stagePt('rem') + '</b>。'
+      },
+      {
+        slot: 'day', k: '白天消耗', v: '−' + f1(R.drain.today_discharge), u: '点',
+        t: '醒来后清醒 <b>' + f1(awakeH) + '</b> 小时，平均约 <b>' + f1(dischargeRate) +
+           '</b> 点/小时；当前 <b>' + f1(R.battery) + '</b>，较今晨 <b>' + (fromWake > 0 ? '+' : '') + f1(fromWake) + '</b>。'
+      },
+      {
+        slot: 'tonight', k: '今晚预期', v: f1(fc.tonight_min), u: '睡前最低',
+        t: '按平时 <b>' + esc(raw(fc.typical_bedtime)) + '</b> 入睡，夜间回充 <b>' + f1(fc.sleep_gain) +
+           '</b> 点，明早约回到 <b>' + f1(fc.tomorrow_wake) + '</b>。'
+      },
+      {
+        slot: 'hrv', k: '稳定度', v: (deltaV === null ? '—' : signed1(deltaV) + '%'), u: 'HRV 偏离',
+        t: 'HRV 均值 <b>' + f1(hv.avg) + '</b>，' + esc(hrvState) + '；近 7 晚睡眠均约 <b>' + f2(sleepMed) +
+           '</b> 小时，醒来 <b>' + f1(wMin) + '–' + f1(wMax) + '</b>，节律稳定。'
+      }
+    ];
+    ig.innerHTML = ins.map(function (x) {
+      return '<div class="insight" data-slot="' + x.slot + '">' +
+        '<div class="insight-k">' + x.k + '</div>' +
+        '<div class="insight-v">' + x.v + '<small>' + x.u + '</small></div>' +
+        '<p class="insight-t">' + x.t + '</p></div>';
+    }).join('');
+    setText('insightSub', '基于本页数据自动解读 · ' + R.now.replace('T', ' ').slice(0, 16));
+  }
+
+  /* 7 天聚合 */
+  var tst = $('trendStats');
+  if (tst && trend.length > 1) {
+    var ends = trend.map(function (r) { return r.end; });
+    var stressVals = trend.map(function (r) { return r.stress_avg; })
+      .filter(function (v) { return v !== null && v !== undefined; }).map(Number);
+    var endDays = ends.filter(function (v) { return v !== null && v !== undefined; }).length;
+    var aw = meanOf(trend.map(function (r) { return r.wake; }));
+    var ae = meanOf(ends);
+    var asl = meanOf(trend.map(function (r) { return r.sleep_h; }));
+    var sLo = stressVals.length ? Math.min.apply(null, stressVals) : null;
+    var sHi = stressVals.length ? Math.max.apply(null, stressVals) : null;
+    var items = [
+      ['日均醒来', f1(aw), ''],
+      ['日均日终', f1(ae), endDays < trend.length ? '（' + endDays + ' 天）' : ''],
+      ['日均睡眠', f2(asl), 'h'],
+      ['压力均值区间', (sLo === null ? '—' : f1(sLo) + '–' + f1(sHi)), '']
+    ];
+    tst.innerHTML = items.map(function (it) {
+      return '<div class="tstat"><span>' + it[0] + '</span><b>' + it[1] +
+        (it[2] ? '<small>' + it[2] + '</small>' : '') + '</b></div>';
+    }).join('');
+  }
+
+  /* 睡眠口径注 */
+  var sleepNote = $('sleepNote');
+  if (sleepNote) {
+    sleepNote.innerHTML = '按整晚分期理论回充合计 <b>' + f1(stageTotalPts) + '</b> 点（深睡 ' + stagePt('deep') +
+      ' + 浅睡 ' + stagePt('light') + ' + REM ' + stagePt('rem') + '）；「今日已充 ' + f1(R.drain.today_charge) +
+      '」自 00:00 起算，且电量到 100 即封顶，两者口径不同。';
+    sleepNote.hidden = false;
+  }
+
+  /* 预测口径注 */
+  var forecastNote = $('forecastNote');
+  if (forecastNote) {
+    var scMore = null, scLate = null;
+    (R.scenarios || []).forEach(function (s) {
+      if (s.key === 'more_sleep') scMore = s;
+      if (s.key === 'late_bed') scLate = s;
+    });
+    var fTxt = '按平时 ' + (fc.typical_bedtime ? '<b>' + esc(raw(fc.typical_bedtime)) + '</b> ' : '') +
+      '入睡：夜间回充 <b>' + f1(fc.sleep_gain) + '</b> 点，明早约 <b>' + f1(fc.tomorrow_wake) + '</b>';
+    if (Number(fc.tomorrow_wake) >= 100) fTxt += '，已到上限 100';
+    if (scMore && Number(scMore.gain_vs_plan) === 0) fTxt += '（多睡 1 小时不再加分）';
+    if (scLate) fTxt += '；晚睡 1 小时会掉到 <b>' + f1(scLate.tomorrow_wake) + '</b>（' + signed1(scLate.gain_vs_plan) + '）';
+    forecastNote.innerHTML = fTxt + '。';
+    forecastNote.hidden = false;
+  }
+
   /* ---------------- SVG helpers ---------------- */
   var NS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs) {
@@ -716,6 +1225,13 @@ body{
   function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
   function bindChart(svg, onMove, onLeave) {
     var active = false;
+    var queued = null, rafId = 0;
+    var flush = function () {
+      rafId = 0;
+      if (!queued) return;
+      var q = queued; queued = null;
+      onMove(q[0], q[1], q[2]);
+    };
     var handle = function (ev) {
       var rect = svg.getBoundingClientRect();
       onMove(ev.clientX - rect.left, ev.clientY - rect.top, ev);
@@ -727,7 +1243,11 @@ body{
       handle(ev);
     });
     svg.addEventListener('pointermove', function (ev) {
-      if (ev.pointerType === 'mouse' || active) handle(ev);
+      if (ev.pointerType === 'mouse' || active) {
+        var r = svg.getBoundingClientRect();
+        queued = [ev.clientX - r.left, ev.clientY - r.top, ev];
+        if (!rafId) rafId = requestAnimationFrame(flush);
+      }
     });
     svg.addEventListener('pointerup', function () { active = false; });
     svg.addEventListener('pointercancel', function () { active = false; });
@@ -784,7 +1304,7 @@ body{
   function renderIntraday() {
     cancelIntradayAnim();
     var wrap = $('intradayWrap');
-    var W = Math.max(280, Math.floor(wrap.clientWidth));
+    var W = Math.max(240, Math.floor(wrap.clientWidth));
     var H = W < 480 ? 286 : 340;
     var svg = intradaySvg;
     svg.setAttribute('width', W);
@@ -792,6 +1312,7 @@ body{
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     clearNode(svg);
     intradayIndex = -1;
+    intradayTipSize = null;
     intradayTip.classList.remove('show');
 
     var pts = D.points;
@@ -926,6 +1447,22 @@ body{
       g.phaseLabels.appendChild(lbl);
     });
 
+    var wakeM = (D.sleep_window && D.sleep_window.end_min !== undefined) ? D.sleep_window.end_min : null;
+    if (wakeM !== null && wakeM >= view.start - 0.5 && wakeM <= view.end + 0.5) {
+      var wx = g.m.l + (wakeM - view.start) / span * g.pw;
+      g.phaseLabels.appendChild(svgEl('line', {
+        x1: wx.toFixed(1), y1: g.m.t, x2: wx.toFixed(1), y2: g.m.t + g.ph,
+        stroke: 'rgba(255,255,255,.22)', 'stroke-width': 1, 'stroke-dasharray': '2 4'
+      }));
+      var flip = wx > g.m.l + g.pw - 58;
+      var wlbl = svgEl('text', {
+        x: (flip ? wx - 5 : wx + 5).toFixed(1), y: (g.W >= 560 ? 17 : 29),
+        'text-anchor': flip ? 'end' : 'start', class: 'wake-label'
+      });
+      wlbl.textContent = '醒来 ' + (D.sleep_window.end || '').slice(11, 16);
+      g.phaseLabels.appendChild(wlbl);
+    }
+
     clearNode(g.xAxis);
     var step = tickStep(span);
     var absStart = g.clockStart + view.start;
@@ -1025,7 +1562,22 @@ body{
     return phase === 'sleep' ? '睡眠充电' : '清醒放电';
   }
 
-  function showIntraday(index) {
+  var intradayTipParts = null;
+  var intradayTipSize = null;
+
+  function buildIntradayTip() {
+    intradayTip.innerHTML =
+      '<div class="tip-time"></div>' +
+      '<div class="tip-value"><span class="tip-num"></span><small>/ 100</small></div>' +
+      '<div class="tip-phase"></div>';
+    intradayTipParts = {
+      time: intradayTip.querySelector('.tip-time'),
+      num: intradayTip.querySelector('.tip-num'),
+      phase: intradayTip.querySelector('.tip-phase')
+    };
+  }
+
+  function showIntraday(index, followPx) {
     if (!intradayGeo || index < 0) return;
     var g = intradayGeo;
     var view = intradayView;
@@ -1034,24 +1586,33 @@ body{
     index = clamp(index, 0, pts.length - 1);
     var p = pts[index];
     if (p.m < view.start - 0.001 || p.m > view.end + 0.001) return;
+    var changed = index !== intradayIndex;
     intradayIndex = index;
     var px = g.m.l + (p.m - view.start) / span * g.pw;
     var py = g.y(p.b);
-    g.cross.setAttribute('x1', px);
-    g.cross.setAttribute('x2', px);
+    var crossX = (followPx === null || followPx === undefined)
+      ? px : Math.max(g.m.l, Math.min(g.m.l + g.pw, followPx));
+    g.cross.setAttribute('x1', crossX.toFixed(1));
+    g.cross.setAttribute('x2', crossX.toFixed(1));
     g.cross.setAttribute('opacity', '1');
-    g.hoverDot.setAttribute('cx', px);
-    g.hoverDot.setAttribute('cy', py);
+    g.hoverDot.setAttribute('cx', px.toFixed(1));
+    g.hoverDot.setAttribute('cy', py.toFixed(1));
     g.hoverDot.setAttribute('opacity', '1');
 
-    intradayTip.innerHTML =
-      '<div class="tip-time">' + esc(p.t) + '</div>' +
-      '<div class="tip-value">' + esc(f1(p.b)) + '<small>/ 100</small></div>' +
-      '<div class="tip-phase ' + esc(p.phase) + '">' + esc(intradayPhaseLabel(p.phase)) + '</div>';
-    intradayTip.classList.add('show');
-
-    var tipW = intradayTip.offsetWidth;
-    var tipH = intradayTip.offsetHeight;
+    if (changed) {
+      if (!intradayTipParts) buildIntradayTip();
+      intradayTipParts.time.textContent = p.t;
+      intradayTipParts.num.textContent = f1(p.b);
+      intradayTipParts.phase.textContent = intradayPhaseLabel(p.phase);
+      intradayTipParts.phase.className = 'tip-phase ' + p.phase;
+      intradayTip.classList.add('show');
+      intradayTipSize = { w: intradayTip.offsetWidth, h: intradayTip.offsetHeight };
+    } else {
+      intradayTip.classList.add('show');
+      if (!intradayTipSize) intradayTipSize = { w: intradayTip.offsetWidth, h: intradayTip.offsetHeight };
+    }
+    var tipW = intradayTipSize.w;
+    var tipH = intradayTipSize.h;
     var left = px + 12;
     if (left + tipW > g.W - 4) left = px - tipW - 12;
     if (left < 4) left = 4;
@@ -1061,9 +1622,23 @@ body{
     intradayTip.style.transform = 'translate(' + left.toFixed(1) + 'px,' + top.toFixed(1) + 'px)';
   }
 
-  function showIntradayAtPx(px) {
+  function showIntradayAtPx(px, follow) {
     var idx = nearestIntradayIndex(px);
-    if (idx >= 0) showIntraday(idx);
+    if (idx >= 0) showIntraday(idx, follow ? px : null);
+  }
+
+  var intradayQueued = null;
+  var intradayRaf = 0;
+  function queueIntradayHover(px) {
+    intradayQueued = px;
+    if (intradayRaf) return;
+    intradayRaf = requestAnimationFrame(function () {
+      intradayRaf = 0;
+      if (intradayQueued === null) return;
+      var x = intradayQueued;
+      intradayQueued = null;
+      showIntradayAtPx(x, true);
+    });
   }
 
   function hideIntraday() {
@@ -1129,7 +1704,7 @@ body{
           return;
         }
       }
-      if (!mouseDrag || !mouseDrag.moved) showIntradayAtPx(px);
+      if (!mouseDrag || !mouseDrag.moved) queueIntradayHover(px);
     });
 
     window.addEventListener('pointerup', function (ev) {
@@ -1228,13 +1803,20 @@ body{
         var dx = p.x - touchState.startX;
         var dy = p.y - touchState.startY;
         var span = intradayView.end - intradayView.start;
-        if (span < intradayGeo.total - 1 && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
-          ev.preventDefault();
-          touchState.moved = true;
-          setIntradayView(touchState.startView - dx / intradayGeo.pw * span,
-            touchState.startView - dx / intradayGeo.pw * span + span, { hideTip: true });
-        } else if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx)) {
+        if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx)) {
           hideIntraday();
+        } else if (span < intradayGeo.total - 1) {
+          if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+            ev.preventDefault();
+            touchState.moved = true;
+            setIntradayView(touchState.startView - dx / intradayGeo.pw * span,
+              touchState.startView - dx / intradayGeo.pw * span + span, { hideTip: true });
+          }
+        } else if (Math.abs(dx) > 6) {
+          /* 未缩放：单指横向滑动 → 沿线逐点查看（scrub） */
+          ev.preventDefault();
+          touchState.scrubbing = true;
+          showIntradayAtPx(p.x, true);
         }
       }
     }, { passive: false });
@@ -1245,7 +1827,7 @@ body{
         if (ev.touches.length < 2) touchState = null;
         return;
       }
-      if (touchState.mode === 'tap' && !touchState.moved) {
+      if (touchState.mode === 'tap' && !touchState.moved && !touchState.scrubbing) {
         var now = Date.now();
         var isDouble = now - lastTap.time < 320 &&
           Math.abs(touchState.startX - lastTap.x) < 24 &&
@@ -1270,13 +1852,17 @@ body{
   /* ---------------- trend chart ---------------- */
   var trendGeo = null;
   var trendIndex = -1;
+  var trendDots = [];
+  var trendDotsPrev = -1;
+  var trendTipParts = null;
+  var trendTipSize = null;
   var trendSvg = $('trendChart');
   var trendTip = $('trendTip');
 
   function renderTrend() {
     if (!trend || trend.length <= 1) return;
     var wrap = $('trendWrap');
-    var W = Math.max(280, Math.floor(wrap.clientWidth));
+    var W = Math.max(240, Math.floor(wrap.clientWidth));
     var H = W < 480 ? 232 : 280;
     var svg = trendSvg;
     svg.setAttribute('width', W);
@@ -1284,6 +1870,9 @@ body{
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     clearNode(svg);
     trendIndex = -1;
+    trendDots = [];
+    trendDotsPrev = -1;
+    trendTipSize = null;
     trendTip.classList.remove('show');
 
     var n = trend.length;
@@ -1312,6 +1901,11 @@ body{
         height: ph, fill: 'rgba(201,247,90,.035)'
       }));
     }
+    var hiRect = svgEl('rect', {
+      x: 0, y: m.t, width: 10, height: ph, rx: 7,
+      fill: 'rgba(201,247,90,.06)', opacity: 0, 'pointer-events': 'none'
+    });
+    svg.appendChild(hiRect);
 
     var step = 20;
     var tickStart = Math.ceil(yMin / step) * step;
@@ -1366,46 +1960,91 @@ body{
       trend.forEach(function (r, i) {
         var v = r[s.key];
         if (v === null || v === undefined) return;
-        svg.appendChild(svgEl('circle', {
+        var dot = svgEl('circle', {
           cx: x(i), cy: y(v), r: W < 480 ? 2.7 : 3.2,
           fill: '#0b0f12', stroke: s.color, 'stroke-width': 1.8
-        }));
+        });
+        if (!trendDots[i]) trendDots[i] = [];
+        trendDots[i].push(dot);
+        svg.appendChild(dot);
       });
     });
 
     var cross = svgEl('line', { class: 'crosshair', x1: 0, y1: m.t, x2: 0, y2: m.t + ph });
     svg.appendChild(cross);
-    trendGeo = { W: W, H: H, m: m, pw: pw, ph: ph, x: x, y: y, cross: cross, n: n };
+    trendGeo = {
+      W: W, H: H, m: m, pw: pw, ph: ph, x: x, y: y, cross: cross, n: n,
+      hi: hiRect, cell: n > 1 ? pw / (n - 1) : pw, dotR: W < 480 ? 2.7 : 3.2
+    };
+  }
+
+  function buildTrendTip() {
+    trendTip.innerHTML =
+      '<div class="tip-date"></div>' +
+      '<div class="tip-row"><span>醒来</span><b></b></div>' +
+      '<div class="tip-row"><span>日内最低</span><b></b></div>' +
+      '<div class="tip-row"><span>日终</span><b></b></div>' +
+      '<div class="tip-sep"></div>' +
+      '<div class="tip-row"><span>今日充 / 耗</span><b></b></div>' +
+      '<div class="tip-row"><span>睡眠</span><b></b></div>' +
+      '<div class="tip-row"><span>HRV 偏离</span><b></b></div>' +
+      '<div class="tip-row"><span>压力均值</span><b></b></div>';
+    trendTipParts = {
+      date: trendTip.querySelector('.tip-date'),
+      vals: Array.prototype.slice.call(trendTip.querySelectorAll('.tip-row b'))
+    };
   }
 
   function showTrend(i) {
     if (!trendGeo) return;
     var g = trendGeo;
     i = clamp(i, 0, g.n - 1);
+    var changed = i !== trendIndex;
     trendIndex = i;
     var r = trend[i];
     var px = g.x(i);
-    g.cross.setAttribute('x1', px);
-    g.cross.setAttribute('x2', px);
+    g.cross.setAttribute('x1', px.toFixed(1));
+    g.cross.setAttribute('x2', px.toFixed(1));
     g.cross.setAttribute('opacity', '1');
-    var rows = [
-      ['醒来', f1(r.wake)],
-      ['日内最低', f1(r.low)],
-      ['日终', f1(r.end)],
-      ['今日充 / 耗', f1(r.charge) + ' / ' + f1(r.discharge)],
-      ['睡眠', f2(r.sleep_h) + ' h'],
-      ['HRV 偏离', (r.hrv_delta_pct === null || r.hrv_delta_pct === undefined) ? '—' : signed1(r.hrv_delta_pct) + '%'],
-      ['压力均值', f1(r.stress_avg)]
-    ];
-    var html = '<div class="tip-date">' + esc(r.day) + '</div>';
-    rows.forEach(function (row, idx) {
-      if (idx === 3) html += '<div class="tip-sep"></div>';
-      html += '<div class="tip-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
-    });
-    trendTip.innerHTML = html;
-    trendTip.classList.add('show');
-    var tipW = trendTip.offsetWidth;
-    var tipH = trendTip.offsetHeight;
+
+    if (g.hi) {
+      var hw = Math.min(g.cell * 0.62, 64);
+      var hx = Math.max(g.m.l, Math.min(px - hw / 2, g.m.l + g.pw - hw));
+      g.hi.setAttribute('x', hx.toFixed(1));
+      g.hi.setAttribute('width', hw.toFixed(1));
+      g.hi.setAttribute('opacity', '1');
+    }
+    if (trendDotsPrev >= 0 && trendDots[trendDotsPrev]) {
+      trendDots[trendDotsPrev].forEach(function (d) { d.setAttribute('r', g.dotR); });
+    }
+    if (trendDots[i]) {
+      trendDots[i].forEach(function (d) { d.setAttribute('r', g.dotR + 1.2); });
+    }
+    trendDotsPrev = i;
+
+    if (changed) {
+      if (!trendTipParts) buildTrendTip();
+      trendTipParts.date.textContent = r.day;
+      var vals = [
+        f1(r.wake),
+        f1(r.low),
+        f1(r.end),
+        f1(r.charge) + ' / ' + f1(r.discharge),
+        f2(r.sleep_h) + ' h',
+        (r.hrv_delta_pct === null || r.hrv_delta_pct === undefined) ? '—' : signed1(r.hrv_delta_pct) + '%',
+        f1(r.stress_avg)
+      ];
+      for (var k = 0; k < trendTipParts.vals.length; k++) {
+        trendTipParts.vals[k].textContent = vals[k];
+      }
+      trendTip.classList.add('show');
+      trendTipSize = { w: trendTip.offsetWidth, h: trendTip.offsetHeight };
+    } else {
+      trendTip.classList.add('show');
+      if (!trendTipSize) trendTipSize = { w: trendTip.offsetWidth, h: trendTip.offsetHeight };
+    }
+    var tipW = trendTipSize.w;
+    var tipH = trendTipSize.h;
     var left = px + 14;
     if (left + tipW > g.W - 4) left = px - tipW - 14;
     if (left < 4) left = 4;
@@ -1418,6 +2057,11 @@ body{
     if (!trendGeo) return;
     trendIndex = -1;
     trendGeo.cross.setAttribute('opacity', '0');
+    if (trendGeo.hi) trendGeo.hi.setAttribute('opacity', '0');
+    if (trendDotsPrev >= 0 && trendDots[trendDotsPrev]) {
+      trendDots[trendDotsPrev].forEach(function (d) { d.setAttribute('r', trendGeo.dotR); });
+      trendDotsPrev = -1;
+    }
     trendTip.classList.remove('show');
   }
 
@@ -1437,6 +2081,120 @@ body{
   function renderCharts() {
     renderIntraday();
     renderTrend();
+
+  /* ---------------- 7 日视角：晨间 vs 夜间最低（renderSevenDay 可注入新数据） ---------------- */
+  function renderSevenDay(data) {
+    var arr = null;
+    if (Array.isArray(data)) arr = data;
+    else if (data && Array.isArray(data.trend)) arr = data.trend;
+    else if (data && Array.isArray(data.days)) arr = data.days;
+    if (!arr || !arr.length) return;
+    arr = arr.slice(-7).map(function (r) {
+      return {
+        day: String(r.day || r.date || ''),
+        wake: (r.wake !== undefined && r.wake !== null) ? Number(r.wake) : null,
+        low: (r.low !== undefined && r.low !== null) ? Number(r.low) : null
+      };
+    }).filter(function (r) { return r.wake !== null || r.low !== null; });
+    if (!arr.length) return;
+
+    var svg = $('sevenChart');
+    var wrap = $('sevenWrap');
+    var W = Math.max(240, Math.floor(wrap.clientWidth));
+    var H = 208;
+    var m = { t: 26, r: 10, b: 26, l: 30 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var vals = [];
+    arr.forEach(function (r) { if (r.wake !== null) vals.push(r.wake); if (r.low !== null) vals.push(r.low); });
+    var hi = Math.max(100, Math.ceil(Math.max.apply(null, vals) / 10) * 10);
+    function y(v) { return m.t + ph - (v / hi) * ph; }
+
+    // 网格线（0/50/100 或动态档）
+    [0, Math.round(hi / 2), hi].forEach(function (v) {
+      svg.appendChild(svgEl('line', { x1: m.l, y1: y(v).toFixed(1), x2: m.l + pw, y2: y(v).toFixed(1),
+        stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1 }));
+      var t = svgEl('text', { x: m.l - 5, y: (y(v) + 3).toFixed(1), 'text-anchor': 'end',
+        'font-size': '9.5', fill: '#5f6c69' });
+      t.textContent = String(v);
+      svg.appendChild(t);
+    });
+
+    var gap = (hi - Math.round(hi / 2)) ? hi : 100;
+    var n = arr.length;
+    var slot = pw / n;
+    var bw = Math.min(20, slot * 0.28);
+    var best = null, worst = null;
+    arr.forEach(function (r, i) {
+      var cx = m.l + slot * (i + 0.5);
+      var g = svgEl('g', { class: 'day-group' });
+      if (r.wake !== null) {
+        var yw = y(r.wake);
+        g.appendChild(svgEl('rect', { class: 'bar-wake', x: (cx - bw - 1.5).toFixed(1), y: yw.toFixed(1),
+          width: bw.toFixed(1), height: Math.max(1.5, m.t + ph - yw).toFixed(1), rx: 3,
+          fill: 'rgba(201,247,90,.78)' }));
+        var tv = svgEl('text', { class: 'bar-val', x: (cx - bw / 2 - 1.5).toFixed(1),
+          y: (yw - 4).toFixed(1), 'text-anchor': 'middle' });
+        tv.textContent = Math.round(r.wake);
+        g.appendChild(tv);
+      }
+      if (r.low !== null) {
+        var yl = y(r.low);
+        g.appendChild(svgEl('rect', { class: 'bar-low', x: (cx + 1.5).toFixed(1), y: yl.toFixed(1),
+          width: bw.toFixed(1), height: Math.max(1.5, m.t + ph - yl).toFixed(1), rx: 3,
+          fill: 'rgba(83,220,235,.55)' }));
+        var tv2 = svgEl('text', { class: 'bar-val low-val', x: (cx + bw / 2 + 1.5).toFixed(1),
+          y: (yl - 4).toFixed(1), 'text-anchor': 'middle' });
+        tv2.textContent = Math.round(r.low);
+        g.appendChild(tv2);
+      }
+      var dl = svgEl('text', { class: 'day-lab', x: cx.toFixed(1), y: (H - 8).toFixed(1),
+        'text-anchor': 'middle' });
+      dl.textContent = r.day ? r.day.slice(5).replace('-', '/') : '';
+      g.appendChild(dl);
+      svg.appendChild(g);
+      if (r.wake !== null && (best === null || r.wake > best.wake)) best = r;
+      if (r.low !== null && (worst === null || r.low < worst.low)) worst = r;
+    });
+
+    // 晨间—夜间平均落差虚线（充电质量直觉：落差越大，白天耗得越干净）
+    var wakes = arr.filter(function (r) { return r.wake !== null; }).map(function (r) { return r.wake; });
+    var lows = arr.filter(function (r) { return r.low !== null; }).map(function (r) { return r.low; });
+    if (wakes.length && lows.length) {
+      var mw = wakes.reduce(function (a, b) { return a + b; }, 0) / wakes.length;
+      var ml = lows.reduce(function (a, b) { return a + b; }, 0) / lows.length;
+      var ly = y((mw + ml) / 2);
+      svg.appendChild(svgEl('line', { class: 'gap-line', x1: m.l, y1: ly.toFixed(1), x2: m.l + pw, y2: ly.toFixed(1) }));
+    }
+
+    var setText2 = function (id, txt) { var e = $(id); if (e) e.textContent = txt; };
+    setText2('sevenSub', arr.length + ' 天 · ' + arr[0].day.slice(5).replace('-', '/') + ' — ' +
+      arr[arr.length - 1].day.slice(5).replace('-', '/'));
+    var sum = $('sevenSummary');
+    if (sum) {
+      var mw2 = wakes.length ? wakes.reduce(function (a, b) { return a + b; }, 0) / wakes.length : null;
+      var ml2 = lows.length ? lows.reduce(function (a, b) { return a + b; }, 0) / lows.length : null;
+      var items = [
+        ['晨间均值', (mw2 === null ? '—' : f1(mw2))],
+        ['夜间最低均值', (ml2 === null ? '—' : f1(ml2))],
+        ['平均日落差', (mw2 !== null && ml2 !== null ? f1(mw2 - ml2) : '—')]
+      ];
+      sum.innerHTML = items.map(function (it) {
+        return '<div class="sstat"><span>' + it[0] + '</span><b>' + it[1] + '</b></div>';
+      }).join('');
+    }
+    if (best) {
+      var bEl = $('sevenSub');
+      /* 最高晨间/最低夜间以颜色强调即可，不另加文字噪声 */
+    }
+  }
+  window.renderSevenDay = renderSevenDay;
+  renderSevenDay(R.trend || []);
+
   }
   function scheduleRender() {
     if (raf) cancelAnimationFrame(raf);
